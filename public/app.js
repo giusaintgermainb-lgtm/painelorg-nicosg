@@ -155,8 +155,14 @@ function desenhar() {
   ({ resumo, publicacoes, seguidores, dados })[pg]();
 }
 
+function verSenha(sim) {
+  $('senha').type = sim ? 'text' : 'password';
+  $('ver-senha').setAttribute('aria-pressed', sim);
+  $('ver-senha').setAttribute('aria-label', sim ? 'Esconder senha' : 'Mostrar senha');
+}
+$('ver-senha').addEventListener('click', () => { verSenha($('senha').type === 'password'); $('senha').focus(); });
 $('form-login').addEventListener('submit', async (ev) => {
-  ev.preventDefault(); const b = ev.submitter; if (b) b.disabled = true; $('erro-login').textContent = '';
+  ev.preventDefault(); verSenha(false); const b = ev.submitter; if (b) b.disabled = true; $('erro-login').textContent = '';
   try { await api('entrar', { method: 'POST', body: JSON.stringify({ senha: $('senha').value }) }); $('senha').value = ''; await carregar(); } catch (e) { $('erro-login').textContent = e.message; }
   if (b) b.disabled = false;
 });

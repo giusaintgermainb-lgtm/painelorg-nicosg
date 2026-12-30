@@ -14,7 +14,12 @@
     <div class="logo" role="img" aria-label="Saint Germain"></div>
     <h1>Painel do Instagram</h1>
     <label for="senha">Senha</label>
-    <input id="senha" type="password" autocomplete="current-password" required>
+    <div class="campo-senha">
+      <input id="senha" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+      <button type="button" id="ver-senha" aria-label="Mostrar senha" aria-pressed="false" aria-controls="senha">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><path class="risco" d="M4 20 20 4"/></svg>
+      </button>
+    </div>
     <button class="btn cheio">Entrar</button>
     <p class="aviso" id="erro-login" role="alert"></p>
   </form>
