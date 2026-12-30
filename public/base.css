@@ -59,4 +59,9 @@ button, a, select, summary { -webkit-tap-highlight-color: transparent; }
 .sg .bad { color: var(--color-bad); }
 .sg #pg-dados label.btn { cursor: pointer; }
 @media (max-width: 560px) { #app { padding: 18px 14px 40px; } .sg .pub-item { min-width: 150px; } }
-@media (max-width: 560px) { .sg .frente button { padding-left: 7px; padding-right: 7px; letter-spacing: .02em; } }
+#app .frente button { white-space: nowrap; }
+@media (max-width: 960px) {
+  #app .frente button { padding-left: 13px; padding-right: 13px; letter-spacing: .1em; }
+  #app .atualizar { justify-items: start; text-align: left; }
+}
+@media (max-width: 560px) { #app .frente > button { padding-left: 6px; padding-right: 6px; letter-spacing: 0; } }
