@@ -96,7 +96,7 @@
     if (!D) return;
     const li = (nome, sim, faz, chave) => el('li', {}, el('b', { textContent: nome }), ` ${sim ? 'ligado' : 'desligado'}. ${faz}${sim ? '' : ` Para ligar, cadastre ${chave} na Vercel.`}`);
     $('integracoes').replaceChildren(
-      li('Hashtags e feed (Apify):', D.integracoes.apify, 'Lê Trend, Em alta SG e a grade do perfil uma vez por dia.', 'APIFY_TOKEN'),
+      li('Hashtags e feed (Apify):', D.integracoes.apify, 'Lê 30 perfis do nicho e a grade do feed uma vez por dia. Usa só o crédito gratuito: se ele acabar, a leitura pausa até o mês seguinte, sem cobrança.', 'APIFY_TOKEN'),
       li('Classificação das capas (Gemini):', D.integracoes.gemini, 'Classifica abertura, texto, cenário e tipo dos reels novos três vezes por dia.', 'GEMINI_API_KEY'));
   });
   $('arquivos').addEventListener('change', async (ev) => {

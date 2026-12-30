@@ -32,7 +32,6 @@
     "api/atualizar.js": {
       "maxDuration": 300
     },
-    "api/diagnostico.js": { "maxDuration": 60 },
     "api/extras.js": {
       "maxDuration": 300
     }

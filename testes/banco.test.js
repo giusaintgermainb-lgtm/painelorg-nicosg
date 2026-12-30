@@ -160,13 +160,13 @@ test('banco, login, importação e Windsor', { skip: !url }, async (t) => {
     t.after(() => { delete process.env.APIFY_TOKEN; delete process.env.GEMINI_API_KEY; });
     await sql(`update publicacoes set abertura = null`);
     let rodadas = 0, resposta = { n: 1, abertura: 'Pulso em close', texto_na_tela: 'Sem texto na tela', cenario: 'Barco e mar', tipo_video: 'Oferta ou preço' };
-    const p = (shortCode, tag, caption, mais) => ({ shortCode, inputUrl: `https://www.instagram.com/explore/tags/${tag}`, caption, timestamp: agora, likesCount: 5, commentsCount: 2, type: 'Video', ownerUsername: 'x', displayUrl: 'https://a.cdninstagram.com/x.jpg', ...mais });
+    const p = (shortCode, tag, caption, mais) => ({ shortCode, inputUrl: `https://www.instagram.com/explore/tags/${tag}`, caption, timestamp: agora, likesCount: 5, commentsCount: 2, type: 'Video', ownerUsername: 'perfil.x', displayUrl: 'https://a.cdninstagram.com/x.jpg', ...mais });
     globalThis.fetch = async (u, o) => {
       u = new URL(u);
       if (u.hostname === 'api.apify.com') {
         rodadas++; assert.equal(u.searchParams.has('token'), false); assert.ok(Number(u.searchParams.get('maxTotalChargeUsd')) <= 0.15);
-        return new Response(JSON.stringify(u.pathname.includes('profile') ? [{ latestPosts: [{ shortCode: 'Fixo12', type: 'Sidecar', isPinned: true, displayUrl: 'https://a.cdninstagram.com/x.jpg' }] }]
-          : [p('Nicho1', 'relogiofeminino', 'lindo', { likesCount: -1 }), p('Marca1', 'relogiofeminino', 'amo a Saint Germain'), p('Paris1', 'saintgermain', 'Paris'), p('Velho1', 'oculosdesol', 'x', { timestamp: '2020-01-01T00:00:00Z' })]), { status: 201 });
+        return new Response(JSON.stringify(u.pathname.includes('profile') ? JSON.parse(o.body).usernames[0] !== 'saintgermain' ? [{ latestPosts: [p('Nicho2', '', 'Novo relógio #relogiofeminino'), p('Pessoal', '', 'minhas férias')] }] : [{ latestPosts: [{ shortCode: 'Fixo12', type: 'Sidecar', isPinned: true, displayUrl: 'https://a.cdninstagram.com/x.jpg' }] }]
+          : [p('Nicho1', 'relogiofeminino', 'lindo relógio', { likesCount: -1 }), p('Marca1', 'relogiofeminino', 'amo este óculos da Saint Germain'), p('Paris1', 'saintgermain', 'Paris'), p('Velho1', 'oculosdesol', 'x', { timestamp: '2020-01-01T00:00:00Z' })]), { status: 201 });
       }
       if (u.hostname.startsWith('generativelanguage')) { assert.equal(o.headers['x-goog-api-key'], 'CHAVE-GEMINI'); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '```json\n' + JSON.stringify([resposta]) + '\n```' }] } }] })); }
       return new Response(webp);
@@ -177,11 +177,11 @@ test('banco, login, importação e Windsor', { skip: !url }, async (t) => {
     let l = await ler();
     assert.equal(l.publicacoes.filter((x) => x.abertura).length, 0, 'resposta fora da lista não entra');
     const s = Object.fromEntries(l.tendencias.map((x) => [x.codigo, x]));
-    assert.deepEqual([s.Nicho1.secao, s.Nicho1.curtidas, s.Marca1.secao, s.Paris1, s.Velho1], ['trend', '', 'em_alta_sg', undefined, undefined]);
+    assert.deepEqual([s.Nicho1.secao, s.Nicho1.fonte, s.Nicho1.curtidas, s.Marca1.secao, s.Nicho2.fonte, s.Paris1, s.Velho1, s.Pessoal], ['trend', 'Relógios', '', 'em_alta_sg', '#relogiofeminino', undefined, undefined, undefined]);
     assert.deepEqual([l.feed[0].codigo, l.feed[0].fixado], ['Fixo12', true]);
     resposta.cenario = 'Barco e mar';
     r = await (await extras(req('GET', undefined, { authorization: 'Bearer segredo-de-teste-123456' }))).json();
-    assert.equal(r.mensagem, '1 reels classificados'); assert.equal(rodadas, 2, 'Apify só uma vez por dia');
+    assert.equal(r.mensagem, '1 reels classificados'); assert.equal(rodadas, 3, 'Apify só uma vez por dia');
     l = await ler(); assert.equal(l.publicacoes.find((x) => x.abertura).cenario, 'Barco e mar');
     assert.ok(!JSON.stringify(l).includes('TOKEN-APIFY'));
   });
