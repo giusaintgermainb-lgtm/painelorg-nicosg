@@ -2,16 +2,22 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Painel Instagram · Saint Germain</title>
+<meta name="color-scheme" content="light dark">
+<title>Métricas Social Media · Saint Germain</title>
+<link rel="icon" href="/avatar.webp">
 <link rel="preload" href="/questrial.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/sg-base.css">
+<link rel="stylesheet" href="/sg-app.css">
+<link rel="stylesheet" href="/sg-mobile.css">
 </head>
 <body>
 <main id="login" class="login" hidden>
   <form id="form-login">
-    <div class="logo" role="img" aria-label="Saint Germain"></div>
+    <img class="login-avatar" src="/avatar.webp" alt="">
+    <div class="logo-login" role="img" aria-label="Saint Germain"></div>
     <h1>Painel do Instagram</h1>
     <label for="senha">Senha</label>
     <div class="campo-senha">
@@ -25,89 +31,813 @@
   </form>
 </main>
 
-<div id="app" hidden>
-  <header>
-    <div class="logo" role="img" aria-label="Saint Germain"></div>
-    <nav aria-label="Páginas">
-      <a href="#resumo">Resumo</a><a href="#publicacoes">Publicações</a><a href="#seguidores">Seguidores</a><a href="#dados">Dados</a>
-    </nav>
-  </header>
-  <main>
-    <div class="topo">
-      <div><h1 id="titulo"></h1><p class="fraco" id="cobertura"></p></div>
-      <label class="periodo" id="caixa-periodo">Período <select id="periodo"></select></label>
+<div class="sg na-capa" id="app" hidden>
+  <section class="capa-app" id="capa" aria-label="Boas-vindas">
+    <div class="capa-in">
+      <div class="capa-ring">
+        <img class="capa-avatar" src="/avatar.webp" alt="Saint Germain">
+      </div>
+      <p class="capa-kicker">@saintgermain · Instagram</p>
+      <p class="capa-tit">Métricas Social Media</p>
+      <div class="capa-fio" aria-hidden="true"></div>
+      <p class="capa-txt" data-read="" lang="pt-BR">Cada reel publicado e cada visualização, reunidos num só lugar. O painel se atualiza sozinho: abra, veja onde o dia está e descubra o que está funcionando.</p>
+      <dl class="capa-dados" id="capa-hoje" data-embeddable="">
+        <div><dt>Reels hoje</dt><dd><span data-draw="k-reels" data-source="hoje" data-field="reels" data-row="0">—</span><small class="capa-de"> / <span data-draw="meta">—</span></small></dd></div>
+        <div><dt>Seguidores</dt><dd data-draw="e-seg" data-source="perf" data-field="seguidores" data-row="0">—</dd></div>
+        <div><dt>Atualizado <span data-draw="t-dia">—</span></dt><dd data-draw="atu-hora" data-source="hoje" data-field="ultima_coleta" data-row="0">—</dd></div>
+      </dl>
+      <button type="button" class="capa-entrar" id="capa-entrar">Entrar no painel <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+      <ul class="capa-pilares" aria-label="O que tem dentro">
+        <li>Metas do dia</li><li>Conteúdo orgânico</li><li>O que funciona</li>
+      </ul>
     </div>
-    <p class="fraco" id="renovando" role="status" hidden>Buscando dados novos… o painel se atualiza sozinho em instantes.</p>
-    <p class="faixa" id="alerta" role="status" hidden></p>
+  </section>
+  <header class="masthead" id="topo">
+    <div class="tit">
+      <div class="logo" role="img" aria-label="Saint Germain"></div>
+      <h1><span data-frente-so="resumo" hidden="">Resumo do mês</span><span data-frente-so="org">Tráfego orgânico</span><span data-frente-so="seg" hidden="">Seguidores</span><span data-frente-so="trend" hidden="">Trend</span><span data-frente-so="feed" hidden="">Feed</span><span data-frente-so="dados" hidden="">Dados</span></h1>
+      <p class="lead" data-frente-so="dados" hidden="">Atualização, importação de arquivos e cópia de segurança.</p>
+      <p class="lead" data-frente-so="resumo" hidden="" data-read="" lang="pt-BR">Os números da Saint Germain em <b data-draw="rm-mes" data-source="resumo_mes" data-field="mes_nome" data-row="0">—</b>. Escolha o período abaixo: um mês ou o ano todo.</p>
+      <p class="lead" data-frente-so="seg" hidden="" data-read="" lang="pt-BR">Na leitura de <b data-draw="s-quando" data-source="seg_kpis" data-field="atual_quando" data-row="0">—</b>, o perfil tinha <b data-draw="s-atual" data-source="seg_kpis" data-field="atual" data-row="0">—</b> seguidores: <b class="delta" data-draw="s-hoje" data-source="seg_kpis" data-field="hoje" data-row="0">—</b> hoje e <b class="delta" data-draw="s-sete" data-source="seg_kpis" data-field="sete" data-row="0">—</b> nos últimos 7 dias.</p>
+      <p class="lead" data-frente-so="org" data-read="" lang="pt-BR">Hoje, <b data-draw="t-dia">—</b><span class="so-desk">, até a leitura das <b data-draw="t-hora" data-source="hoje" data-field="ultima_coleta" data-row="0">—</b></span>: <b data-draw="t-reels" data-source="hoje" data-field="reels" data-row="0">—</b> reels (meta de <b data-draw="meta">—</b> por dia)<span class="so-desk"> e <b data-draw="t-feed" data-source="hoje" data-field="feed" data-row="0">—</b> posts no feed. Média dos últimos 7 dias: <b data-draw="t-media" data-source="resumo" data-field="media_7d" data-row="0">—</b> reels por dia.</span></p>
+    </div>
+    <div class="atualizar" data-frente-so="org">
+      <div class="atu-info" id="atu-info" aria-live="polite"><span data-quando-atu="ok">Lido no Instagram: <b data-draw="atu-hora" data-source="hoje" data-field="ultima_coleta" data-row="0">—</b></span><span data-quando-atu="carregando" hidden="">Buscando a leitura mais recente…</span></div>
+    </div>
+    <div>
+    <div class="atualizar atu-agora" id="atu-agora">
+      <button type="button" class="btn-atu" id="btn-coleta-agora"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg>Atualizar dados agora</button>
+      <div class="atu-info" aria-live="polite">
+        <span data-agora="ok">Lê o Instagram de novo pelo Windsor. O Windsor renova os números a cada 6 horas.</span>
+        <span data-agora="enviando" hidden="">Enviando o pedido…</span>
+        <span data-agora="rodando" hidden="">Atualização pedida às <b data-draw="agora-hora">—</b>. Leva até 5 minutos; pode continuar usando o painel.</span>
+        <span data-agora="pronto" hidden="">Dados atualizados.</span>
+        <span data-agora="demorou" hidden="">Está demorando mais que o normal. Veja em Dados o que aconteceu.</span>
+        <span data-agora="falhou" hidden=""><span id="agora-erro">Não deu para atualizar agora. Tente de novo em instantes.</span></span>
+      </div>
+    </div>
+    </div>
+  </header>
 
-    <section data-pagina="resumo">
-      <div class="kpis" id="kpis-conta"></div>
-      <div class="painel">
-        <div class="cab"><h2 id="tit-conta"></h2><label class="fraco">Métrica <select id="metrica"></select></label></div>
-        <div class="grafico" id="g-conta"></div>
-      </div>
-      <div class="painel">
-        <div class="cab"><h2>Mês a mês</h2></div>
-        <div class="rolagem"><table id="t-meses"></table></div>
-        <p class="fraco">Números da conta inteira, com anúncios. O alcance é a média por dia, porque a mesma pessoa conta em vários dias. Toque em um mês para abri-lo.</p>
-      </div>
-    </section>
+  <div class="frente-linha">
+  <div class="frente" role="group" aria-label="Tráfego ou seguidores">
+    <button type="button" data-frente="resumo" aria-pressed="false">Resumo</button>
+    <button type="button" data-frente="trend" aria-pressed="false">Trend</button>
+    <button type="button" data-frente="org" aria-pressed="true"><span class="so-desk">Tráfego </span>orgânico</button>
+    <button type="button" data-frente="seg" aria-pressed="false">Seguidores</button>
+    <button type="button" data-frente="feed" aria-pressed="false">Feed</button>
+    <button type="button" data-frente="dados" aria-pressed="false">Dados</button>
+  </div>
+  <div class="atalhos">
+    <button type="button" class="btn-capa" id="abrir-capa" aria-label="Voltar à abertura"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H10V10H6v3.5H3a.5.5 0 0 1-.5-.5z"/></svg></button>
+  </div>
+  </div>
 
-    <section data-pagina="publicacoes" hidden>
-      <div class="kpis" id="kpis-pub"></div>
-      <div class="painel">
-        <div class="cab"><h2 id="tit-reels"></h2></div>
-        <div class="grafico" id="g-reels"></div>
-        <p class="fraco">A linha marca a meta de 15 reels por dia.</p>
-      </div>
-      <div class="painel">
-        <div class="cab"><h2>Publicações do período</h2>
-          <div class="filtros"><label class="fraco">Tipo <select id="tipo"><option value="">Todos</option><option value="reel">Reels</option><option value="feed">Feed</option><option value="story">Stories</option></select></label>
-          <label class="fraco">Ordem <select id="ordem"><option value="visualizacoes">Mais vistas</option><option value="curtidas">Mais curtidas</option><option value="comentarios">Mais comentadas</option><option value="compartilhamentos">Mais compartilhadas</option><option value="salvamentos">Mais salvas</option><option value="publicado_em">Mais recentes</option></select></label></div></div>
-        <div class="rolagem"><table id="t-pub"></table></div>
-        <button class="btn" id="mais" hidden>Mostrar mais</button>
-        <p class="fraco">Cada número é o total que a publicação acumulou até a última leitura.</p>
-      </div>
-    </section>
+  <nav class="menu" role="tablist" aria-label="Páginas do painel">
+    <button type="button" role="tab" data-ir="pg-ano" aria-selected="true"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5V8M6.2 13.5V5M9.8 13.5V9.5M13.5 13.5V3"/></svg><span>Visão geral</span></button>
+    <button type="button" role="tab" data-ir="pg-conteudo" aria-selected="false" tabindex="-1"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M2.5 6.5h11M6.5 2.5l1.5 4M10 2.5l1.5 4M7 9v3l2.6-1.5z"/></svg><span>Conteúdo</span></button>
+    <button type="button" role="tab" data-ir="pg-org-achados" aria-selected="false" tabindex="-1"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5a4 4 0 0 0-2.3 7.3V11.5h4.6V9.8A4 4 0 0 0 8 2.5zM6.3 13.5h3.4"/></svg><span>O que funciona</span></button>
+    <button type="button" role="tab" data-ir="pg-arquivo" aria-selected="false" tabindex="-1"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="3" rx="0.8"/><path d="M3.5 6v6.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V6M6.5 8.5h3"/></svg><span>Arquivo</span></button>
+    <button type="button" role="tab" data-ir="pg-publicacoes" aria-selected="false" tabindex="-1"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6"/></svg><span class="so-desk">Publicações</span><span class="so-mob">Posts</span></button>
+    <button type="button" role="tab" data-ir="pg-dados" data-frente="dados" aria-selected="false" tabindex="-1" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6"/></svg>Dados</button>
+    <button type="button" role="tab" data-ir="pg-resumo" data-frente="resumo" aria-selected="false" tabindex="-1" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v2M10.5 2v2M5 11.5V9.5M8 11.5V8.5M11 11.5V9"/></svg><span>Resumo do mês</span></button>
+    <button type="button" role="tab" data-ir="pg-trend" data-frente="trend" aria-selected="false" tabindex="-1" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12l4-4 3 3 5-6M10 5h4v4"/></svg><span>Trend</span></button>
+    <button type="button" role="tab" data-ir="pg-emalta" data-frente="trend" aria-selected="false" tabindex="-1" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3 4.3 13.3l.8-4.1L2 6.3l4.2-.5z"/></svg><span>Em alta SG</span></button>
+    <button type="button" role="tab" data-ir="pg-seg" data-frente="seg" aria-selected="false" tabindex="-1" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.5 13.5c0-2.5 2-4.2 4.5-4.2s4.5 1.7 4.5 4.2M12 5v4M10 7h4"/></svg><span>Ganhos e perdas</span></button>
+      <button type="button" role="tab" data-ir="pg-feed" data-frente="feed" aria-selected="false" tabindex="-1" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="0.8"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="0.8"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="0.8"/><rect x="9" y="9" width="4.5" height="4.5" rx="0.8"/></svg><span>Grade do feed</span></button>
+  </nav>
 
-    <section data-pagina="seguidores" hidden>
-      <div class="kpis" id="kpis-seg"></div>
-      <div class="painel">
-        <div class="cab"><h2 id="tit-seg"></h2></div>
-        <div class="grafico" id="g-seg"></div>
+  <div class="filtros" id="filtros-ano" data-filtros-ano="" hidden="">
+    <div class="chips-per" role="group" aria-label="Período">
+      <button type="button" data-per="hoje" aria-pressed="false">Hoje</button>
+      <button type="button" data-per="ontem" aria-pressed="false">Ontem</button>
+      <button type="button" data-per="7d" aria-pressed="true">7 dias</button>
+      <button type="button" data-per="14d" aria-pressed="false">14 dias</button>
+      <button type="button" data-per="30d" aria-pressed="false">30 dias</button>
+      <button type="button" data-per="60d" aria-pressed="false">60 dias</button>
+      <button type="button" data-per="90d" aria-pressed="false">90 dias</button>
+      <button type="button" data-per="ano" aria-pressed="false">Este ano</button>
+    </div>
+    <div class="f-cal" id="f-cal">
+      <button type="button" class="f-cal-btn" id="f-cal-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="f-cal-pop"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg><span data-draw="f-cal-rotulo">—</span></button>
+      <div class="f-cal-pop" id="f-cal-pop" role="dialog" aria-label="Escolher os dias no calendário" hidden="">
+        <div class="f-cal-topo">
+          <button type="button" class="f-cal-nav" data-cal-nav="-1" aria-label="Mês anterior"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 2 3.5 5l3 3"/></svg></button>
+          <b data-draw="f-cal-mes">—</b>
+          <button type="button" class="f-cal-nav" data-cal-nav="1" aria-label="Mês seguinte"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2l3 3-3 3"/></svg></button>
+        </div>
+        <div class="f-cal-sem" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+        <div class="f-cal-dias" data-draw="f-cal-dias"></div>
+        <div class="f-cal-pe"><p class="muted" lang="pt-BR" data-draw="f-cal-dica">—</p><button type="button" class="btn-limpar" data-cal-limpar="" hidden="">Limpar datas</button></div>
       </div>
-      <div class="painel">
-        <div class="cab"><h2>Mês a mês</h2></div>
-        <div class="rolagem"><table id="t-seg"></table></div>
-        <p class="fraco">Quem deixou de seguir só é conhecido a partir de 30/11/2026. O saldo soma apenas os dias em que os dois números existem.</p>
-      </div>
-    </section>
+    </div>
+    <button type="button" class="f-mais" aria-expanded="false">Mais filtros</button>
+    <select class="dash-select" id="f-dia" aria-label="Dia da semana">
+      <option value="">Todos os dias</option>
+      <option value="1">Segundas</option><option value="2">Terças</option><option value="3">Quartas</option><option value="4">Quintas</option>
+      <option value="5">Sextas</option><option value="6">Sábados</option><option value="0">Domingos</option>
+    </select>
+    <select class="dash-select" id="f-periodo" aria-label="Período do dia">
+      <option value="">Dia inteiro</option>
+      <option value="madrugada">Madrugada (0h–6h)</option><option value="manha">Manhã (6h–12h)</option>
+      <option value="tarde">Tarde (12h–18h)</option><option value="noite">Noite (18h–24h)</option>
+    </select>
+    <button type="button" class="btn-limpar" id="f-limpar" hidden="">Limpar filtros</button>
+    <p class="muted f-resumo" data-draw="f-resumo" data-source="ano_kpis">—</p>
+  </div>
 
-    <section data-pagina="dados" hidden>
-      <div class="painel">
-        <div class="cab"><h2>Atualização</h2><button class="btn" id="atualizar">Atualizar agora</button></div>
-        <p id="estado"></p>
-        <p class="fraco">O painel consulta o Windsor sozinho todo dia, por volta das 7h, e também quando alguém o abre depois de 6 horas da última consulta. Cada consulta relê os últimos 30 dias. Tudo fica guardado no banco: nada é apagado quando sai da janela do Windsor.</p>
+
+  <div class="pagina" id="pg-hoje" role="tabpanel" data-pagina="" data-grupo="pg-ano">
+  <section class="exec" id="resumo-executivo" data-embeddable="" aria-label="Resumo executivo">
+    <h2>Resumo executivo</h2>
+    <ul>
+      <li lang="pt-BR"><span class="k">Volume</span> Média de <b data-draw="t-media" data-source="resumo" data-field="media_7d" data-row="0">—</b> reels/dia nos últimos 7 dias, para uma meta de <b data-draw="meta">—</b>. O mês tem <b data-draw="e-pub" data-source="mes" data-field="publicados" data-row="0">—</b> de <b data-draw="e-meta" data-source="mes" data-field="meta_mes" data-row="0">—</b><span data-se="proj-baixo">; no ritmo atual, fecha em <b data-draw="e-proj" data-source="mes" data-field="projecao" data-row="0">—</b>, abaixo da meta.</span><span data-se="proj-ok" hidden=""> e o ritmo atual garante a meta.</span></li>
+      <li lang="pt-BR"><span class="k">Alcance</span> <span data-se="med">Mediana de <b data-draw="e-med" data-source="perf" data-field="mediana_7d" data-row="0">—</b> visualizações por reel na última semana<span data-se="var"> (<b class="delta" data-draw="e-var" data-source="perf" data-field="variacao_pct" data-row="0">—</b> vs. semana anterior)</span>.</span><span data-se="med-sem" hidden="">As visualizações por reel aparecem conforme as coletas acumulam reels com 24 horas ou mais.</span></li>
+      <li lang="pt-BR" data-se="hora" hidden=""><span class="k">Horário</span> Reels publicados por volta das <b data-draw="e-hora" data-source="perf" data-field="melhor_hora" data-row="0">—</b> têm a maior mediana de visualizações.</li>
+      <li lang="pt-BR" data-se="seg" hidden=""><span class="k">Audiência</span> <b data-draw="e-seg" data-source="perf" data-field="seguidores" data-row="0">—</b> seguidores.</li>
+    </ul>
+  </section>
+
+  <section class="painel" id="hoje" aria-label="Hoje" data-embeddable="">
+    <div class="hoje" id="card-reels">
+      <div class="ring">
+        <div data-draw="g-reels" style="position:absolute; inset:0"></div>
+        <div class="c">
+          <span class="n" data-draw="k-reels" data-source="hoje" data-field="reels" data-row="0">—</span>
+          <small>de <span data-draw="meta">—</span></small>
+        </div>
       </div>
-      <div class="painel">
-        <div class="cab"><h2>Importar arquivos</h2><label class="btn" for="arquivos">Escolher arquivos</label></div>
-        <input type="file" id="arquivos" multiple accept=".csv,.json" class="oculto">
-        <p class="fraco">Aceita os CSVs do Meta Business Suite, como foram baixados, e a cópia de segurança deste painel. Visitas ao perfil e cliques no link só entram por aqui.</p>
-        <ul id="resultado"></ul>
+      <div class="hoje-texto ritmo" id="card-ritmo">
+        <h2>Reels de hoje</h2>
+        <div class="st" data-draw="s-reels">—</div>
+        <p data-quando="proj" lang="pt-BR">No ritmo atual, o dia fecha com <b data-draw="k-proj" data-source="hoje" data-field="projecao" data-row="0">—</b> reels.</p>
+        <p data-quando="falta" lang="pt-BR">Faltam <b data-draw="k-falta" data-source="hoje" data-field="falta" data-row="0">—</b>: cerca de <b data-draw="k-porhora" data-source="hoje" data-field="por_hora" data-row="0">—</b> por hora até a meia-noite.</p>
+        <p data-quando="cedo" lang="pt-BR" hidden="">A projeção aparece a partir da 01h.</p>
+        <p data-quando="batida" lang="pt-BR" hidden="">Meta do dia batida.</p>
+        <p data-quando="fechou" lang="pt-BR" hidden="">O dia já fechou.</p>
+        <dl class="mini" id="card-hoje">
+          <div><dt>Feed hoje</dt><dd data-draw="k-feed" data-source="hoje" data-field="feed" data-row="0">—</dd></div>
+          <div><dt>Excluídas</dt><dd data-draw="k-exc" data-source="hoje" data-field="excluidas" data-row="0">—</dd></div>
+          <div><dt>Último reel</dt><dd data-draw="k-ult" data-source="hoje" data-field="ultimo_reel" data-row="0">—</dd></div>
+          <div><dt>Posts no perfil</dt><dd data-draw="k-posts" data-source="hoje" data-field="posts_no_perfil" data-row="0">—</dd></div>
+        </dl>
       </div>
-      <div class="painel">
-        <div class="cab"><h2>Cópia de segurança</h2><button class="btn" id="copia">Baixar cópia</button></div>
-        <p class="fraco">Um arquivo com todo o histórico. Ele pode ser importado de volta aqui.</p>
+    </div>
+  </section>
+
+  </div>
+
+  <div class="pagina" id="pg-ano" role="tabpanel" data-pagina="" hidden="">
+  <section class="painel kpis-pago" id="org-numeros" aria-label="Números do período">
+    <div class="kpi" id="kpi-org-reels" data-embeddable><div class="lbl">Reels publicados</div><div class="v" data-draw="a-reels" data-source="ano_kpis" data-field="reels" data-row="0">—</div><div class="sub" data-draw="o-prev-reels" data-source="org_comp" data-field="prev_reels" data-row="0">—</div></div>
+    <div class="kpi" id="kpi-org-media" data-embeddable><div class="lbl">Média por dia</div><div class="v" data-draw="a-media" data-source="ano_kpis" data-field="media_dia" data-row="0">—</div><div class="sub" data-draw="o-var-media" data-source="org_comp" data-field="var_media_pct" data-row="0">—</div></div>
+    <div class="kpi" id="kpi-org-views" data-embeddable><div class="lbl">Views por reel (mediana)</div><div class="v" data-draw="a-med" data-source="ano_kpis" data-field="mediana_views" data-row="0">—</div><div class="sub so-desk">acumuladas até a última leitura</div></div>
+    <div class="kpi" id="kpi-org-total" data-embeddable><div class="lbl">Views somadas</div><div class="v" data-draw="a-total" data-source="ano_kpis" data-field="views_total" data-row="0">—</div><div class="sub" data-draw="o-feed" data-source="org_comp" data-field="feed" data-row="0">—</div></div>
+  </section>
+
+  <section class="painel" id="org-dias-perf" data-embeddable aria-label="Desempenho por dia">
+    <div class="sec-head"><h2>Desempenho por dia</h2></div>
+    <div class="tbl">
+      <table data-source="ano_dias_perf" data-row-key="data">
+        <thead><tr><th data-field="data">Dia</th><th data-field="reels">Reels</th><th data-field="views_total">Views somadas</th><th data-field="mediana_views"><span class="so-desk">Views por reel (mediana)</span><span class="so-mob">Views/reel</span></th><th data-field="mais_visto"><span class="so-desk">Reel m</span><span class="so-mob">M</span>ais visto</th></tr></thead>
+        <tbody data-draw="t-org-dias"></tbody>
+      </table>
+    </div>
+    <p style="margin: var(--cds-gap-md) 0 0"><button type="button" class="btn sec" data-lista-mais="dias" hidden="">Mostrar mais dias</button></p>
+  </section>
+
+  <section class="painel" id="org-reels-lista" data-embeddable aria-label="Reels publicados">
+    <div class="sec-head"><h2>Reels publicados</h2></div>
+    <div class="tbl">
+      <table data-source="ano_reels" data-row-key="codigo">
+        <thead><tr><th data-field="data">Publicado</th><th data-field="views">Views</th><th data-field="likes">Curtidas</th><th data-field="comentarios"><span class="so-desk">Comentários</span><span class="so-mob">Coment.</span></th><th data-field="link">Link</th></tr></thead>
+        <tbody data-draw="t-org-reels"></tbody>
+      </table>
+    </div>
+    <p style="margin: var(--cds-gap-md) 0 0"><button type="button" class="btn sec" data-lista-mais="reels" hidden="">Mostrar mais reels</button></p>
+    <button type="button" class="nota-btn" aria-expanded="false">Como ler</button><p class="muted" style="margin: var(--cds-gap-md) 0 0" lang="pt-BR">As duas listas seguem o período e os filtros escolhidos acima, do mais recente ao mais antigo. Visualizações, curtidas e comentários são os da última leitura do perfil público; reels sem leitura aparecem com um traço.</p>
+  </section>
+
+  <section class="exec" id="ano-insights" data-embeddable="" aria-label="O período em resumo">
+    <h2>O período em resumo</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <ul>
+      <li lang="pt-BR"><span class="k">Volume</span> <b data-draw="a-reels" data-source="ano_kpis" data-field="reels" data-row="0">—</b> reels em <b data-draw="a-dias" data-source="ano_kpis" data-field="dias" data-row="0">—</b> dias completos, média de <b data-draw="a-media" data-source="ano_kpis" data-field="media_dia" data-row="0">—</b> por dia. A meta de 15 foi batida em <b data-draw="a-meta-dias" data-source="ano_kpis" data-field="dias_meta" data-row="0">—</b> (<b data-draw="a-meta-pct" data-source="ano_kpis" data-field="pct_meta" data-row="0">—</b>).</li>
+      <li lang="pt-BR" data-se-ano="meses"><span class="k">Meses</span> Mais forte: <b data-draw="a-mm" data-source="ano_kpis" data-field="melhor_mes" data-row="0">—</b>, com <b data-draw="a-mm-media" data-source="ano_kpis" data-field="melhor_mes_media" data-row="0">—</b> reels/dia. Mais fraco: <b data-draw="a-pm" data-source="ano_kpis" data-field="pior_mes" data-row="0">—</b>, com <b data-draw="a-pm-media" data-source="ano_kpis" data-field="pior_mes_media" data-row="0">—</b>.</li>
+      <li lang="pt-BR" data-se-vol=""><span class="k">Volume x alcance</span> Nos meses com menos de 1 reel por dia, cada reel teve mediana de <b data-draw="v-baixo" data-source="ano_volume" data-field="views_baixo" data-row="0">—</b> visualizações. Nos meses com 3 ou mais por dia, <b data-draw="v-alto" data-source="ano_volume" data-field="views_alto" data-row="0">—</b> (<b data-draw="v-var" data-source="ano_volume" data-field="variacao_pct" data-row="0">—</b>). Reels mais antigos tiveram mais tempo para acumular views, mas a queda é grande demais para ser só isso.</li>
+      <li lang="pt-BR" data-se-ano="dow"><span class="k">Semana</span> <b data-draw="a-dow" data-source="ano_kpis" data-field="melhor_dia_semana" data-row="0">—</b> tem a maior mediana de visualizações por reel: <b data-draw="a-dow-med" data-source="ano_kpis" data-field="melhor_dia_semana_med" data-row="0">—</b>.</li>
+      <li lang="pt-BR" data-se-ano="hora"><span class="k">Horário</span> Reels publicados às <b data-draw="a-hora" data-source="ano_kpis" data-field="melhor_hora" data-row="0">—</b> rendem mais: mediana de <b data-draw="a-hora-med" data-source="ano_kpis" data-field="melhor_hora_med" data-row="0">—</b> visualizações.</li>
+    </ul>
+  </section>
+
+  <section class="oportunidade" id="org-meta" data-embeddable aria-label="Meta diária" data-se-org="meta">
+    <h2>Meta de <span data-draw="meta">—</span> reels por dia</h2>
+    <p class="op-num"><span data-draw="o-meta-dias" data-source="ano_kpis" data-field="dias_meta" data-row="0">—</span><small data-draw="o-meta-de" data-source="ano_kpis" data-field="dias" data-row="0">—</small></p>
+    <p class="op-txt" lang="pt-BR">Média de <b data-draw="a-media" data-source="ano_kpis" data-field="media_dia" data-row="0">—</b> reels por dia no período (<b data-draw="o-var-media2" data-source="org_comp" data-field="var_media_pct" data-row="0">—</b> contra o período anterior). Para bater a meta em todos os dias, faltaram <b data-draw="o-faltaram" data-source="ano_kpis" data-field="faltaram" data-row="0">—</b> reels.</p>
+    <p class="muted op-nota so-desk">O dia de hoje só entra nessa conta depois que termina.</p>
+  </section>
+
+  <section class="painel" id="org-ritmo" data-embeddable aria-label="Ritmo de publicação">
+    <div class="sec-head">
+      <h2>Ritmo de publicação</h2>
+      <div class="seg" role="group" aria-label="Métrica do gráfico">
+        <button type="button" data-ritmo="reels" aria-pressed="true">Reels</button>
+        <button type="button" data-ritmo="views" aria-pressed="false">Views por reel</button>
       </div>
-      <div class="painel">
-        <div class="cab"><h2>Últimas atualizações</h2></div>
-        <div class="rolagem"><table id="t-reg"></table></div>
+    </div>
+    <div class="chart" style="min-height: 220px" data-draw="c-ritmo" data-source="org_serie"></div>
+    <div class="legend"><span><i style="background: var(--sg-ok)"></i>bateu a meta</span><span><span class="ln"></span>meta</span><span>· barra clara: hoje, ainda em andamento</span></div>
+  </section>
+  </div>
+
+  <div class="pagina" id="pg-padroes" role="tabpanel" data-pagina="" data-grupo="pg-conteudo" hidden="">
+  <section class="painel" id="ano-calendario" aria-label="Calendário" data-embeddable="">
+    <div class="sec-head"><h2>Calendário de publicações</h2></div>
+    <div class="chart" style="min-height: 90px" data-draw="c-calendario" data-source="ano_dias"></div>
+    <div class="legend"><span><i style="background: var(--sg-ok); border-radius: 2px"></i>meta batida</span><span><i style="background: var(--sg-c1); border-radius: 2px"></i>quanto mais escuro, mais reels</span><span><i style="background: var(--cds-chart-grid); border-radius: 2px"></i>sem reel</span></div>
+  </section>
+
+  <section class="painel" id="ano-horas" aria-label="Por hora" data-embeddable="">
+    <div class="sec-head"><h2>Visualizações por hora de publicação</h2></div>
+    <div class="chart" style="min-height: 170px" data-draw="c-ano-horas" data-source="ano_horas" aria-label="Mediana de visualizações por reel conforme a hora de publicação"></div>
+    <div class="legend"><span><i style="background: var(--sg-ok)"></i>melhor hora</span><span>· barras claras: menos de 10 reels</span></div>
+  </section>
+
+  <section class="painel" id="ano-semana" aria-label="Por dia da semana" data-embeddable="">
+    <div class="sec-head">
+      <h2>Dia da semana</h2>
+      <div class="seg" role="group" aria-label="Métrica do gráfico">
+        <button type="button" data-ano-semana="mediana_views" aria-pressed="true">Views por reel</button>
+        <button type="button" data-ano-semana="media_dia" aria-pressed="false">Reels por dia</button>
       </div>
-      <button class="btn" id="sair">Sair do painel</button>
-    </section>
-  </main>
+    </div>
+    <div class="chart" style="min-height: 170px" data-draw="c-ano-semana" data-source="ano_semana" aria-label="Valor por dia da semana"></div>
+  </section>
+
+  <section class="painel" id="ano-top" aria-label="Mais vistos do período">
+    <div class="sec-head"><h2>Top 10 do período</h2></div>
+    <div class="tbl">
+      <table data-source="ano_base" data-row-key="codigo">
+        <thead><tr><th data-field="data">Publicado</th><th data-field="views">Views</th><th data-field="link">Link</th></tr></thead>
+        <tbody data-draw="t-ano-top"></tbody>
+      </table>
+    </div>
+  </section>
+  </div>
+
+  <div class="pagina" id="pg-mes" role="tabpanel" data-pagina="" data-grupo="pg-arquivo" hidden="">
+  <section id="mes" aria-label="Últimos 31 dias">
+    <div class="sec-head"><h2>Últimos 31 dias · dias completos</h2></div>
+    <div class="kpis">
+      <div class="kpi" id="kpi-media" data-embeddable="">
+        <div class="lbl">Média · 7 dias</div>
+        <div class="v"><span data-draw="r-media" data-source="resumo" data-field="media_7d" data-row="0">—</span> <small>reels/dia</small></div>
+        <div class="kpi-sub"><span class="delta" data-draw="r-delta" data-source="resumo" data-field="variacao_7d" data-row="0">—</span> vs. <span data-draw="r-media-ant" data-source="resumo" data-field="media_7d_ant" data-row="0">—</span> antes</div>
+        <div class="spark" data-draw="c-spark" data-source="por_dia"></div>
+      </div>
+      <div class="kpi" id="kpi-meta" data-embeddable="">
+        <div class="lbl">Dias com meta</div>
+        <div class="v"><span data-draw="r-dias" data-source="resumo" data-field="dias_meta" data-row="0">—</span> <small>de <span data-draw="r-total-dias" data-source="resumo" data-field="dias_total" data-row="0">—</span></small></div>
+        <div class="kpi-sub">Sequência: <span data-draw="r-seq" data-source="resumo" data-field="sequencia" data-row="0">—</span> dia(s)</div>
+      </div>
+      <div class="kpi" id="kpi-melhor" data-embeddable="">
+        <div class="lbl">Melhor dia</div>
+        <div class="v"><span data-draw="r-melhor" data-source="resumo" data-field="melhor_qtd" data-row="0">—</span> <small>reels</small></div>
+        <div class="kpi-sub">em <span data-draw="r-melhor-dia" data-source="resumo" data-field="melhor_dia" data-row="0">—</span></div>
+      </div>
+      <div class="kpi" id="kpi-total" data-embeddable="">
+        <div class="lbl">Total de reels</div>
+        <div class="v"><span data-draw="r-total" data-source="resumo" data-field="total_reels" data-row="0">—</span></div>
+        <div class="kpi-sub"><span data-draw="r-feed" data-source="resumo" data-field="total_feed" data-row="0">—</span> no feed · <span data-draw="r-exc" data-source="resumo" data-field="total_excluidas" data-row="0">—</span> excluída(s)</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="painel" id="mes-meta" aria-label="Meta do mês">
+    <div class="sec-head"><h2>Meta de <span data-draw="m-nome" data-source="mes" data-field="mes" data-row="0">—</span></h2></div>
+    <div class="mes-grid">
+      <div id="mes-saldo" data-embeddable="">
+        <div class="mes-num"><span data-draw="m-pub" data-source="mes" data-field="publicados" data-row="0">—</span> <small>de <span data-draw="m-meta" data-source="mes" data-field="meta_mes" data-row="0">—</span> reels</small></div>
+        <div class="barra-mes" data-draw="m-barra" data-source="mes"></div>
+        <dl class="mini">
+          <div><dt>Faltam</dt><dd data-draw="m-falta" data-source="mes" data-field="falta" data-row="0">—</dd></div>
+          <div><dt>Por dia até o fim</dt><dd data-draw="m-pordia" data-source="mes" data-field="por_dia_necessario" data-row="0">—</dd></div>
+          <div><dt>Projeção</dt><dd data-draw="m-proj" data-source="mes" data-field="projecao" data-row="0">—</dd></div>
+          <div><dt>Dias restantes</dt><dd data-draw="m-rest" data-source="mes" data-field="dias_restantes" data-row="0">—</dd></div>
+        </dl>
+      </div>
+      <div id="mes-semana" data-embeddable="">
+        <div class="lbl">Média por dia da semana</div>
+        <div class="chart" style="min-height: 120px" data-draw="c-semana" data-source="semana"></div>
+      </div>
+      <div id="mes-regularidade" data-embeddable="">
+        <div class="lbl">Regularidade · 7 dias</div>
+        <dl class="mini col">
+          <div><dt>Intervalo médio entre reels</dt><dd data-draw="g-int" data-source="regularidade" data-field="intervalo_min" data-row="0">—</dd></div>
+          <div><dt>Fora da janela 08h–20h</dt><dd data-draw="g-fora" data-source="regularidade" data-field="fora_janela_pct" data-row="0">—</dd></div>
+          <div><dt>Excluídas ou arquivadas (últimos 31 dias)</dt><dd data-draw="g-exc" data-source="regularidade" data-field="excluidas_pct" data-row="0">—</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  </div>
+
+  <div class="pagina" id="pg-desempenho" role="tabpanel" data-pagina="" data-grupo="pg-conteudo" hidden="">
+  <section class="painel" id="desempenho" aria-label="Desempenho">
+    <div class="sec-head">
+      <h2>Desempenho dos reels</h2>
+      <div class="seg" role="group" aria-label="Gráfico de desempenho">
+        <button type="button" data-vista-p="horario" aria-pressed="true">Por horário</button>
+        <button type="button" data-vista-p="volume" aria-pressed="false">Volume x views</button>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi" id="kpi-views" data-embeddable="">
+        <div class="lbl">Views por reel · mediana 7 dias</div>
+        <div class="v"><span data-draw="p-med" data-source="perf" data-field="mediana_7d" data-row="0">—</span></div>
+        <div class="kpi-sub"><span class="delta" data-draw="p-var" data-source="perf" data-field="variacao_pct" data-row="0">—</span> vs. <span data-draw="p-med-ant" data-source="perf" data-field="mediana_ant" data-row="0">—</span> na semana anterior</div>
+      </div>
+      <div class="kpi" id="kpi-curtidas" data-embeddable="">
+        <div class="lbl">Curtidas por reel · média</div>
+        <div class="v"><span data-draw="p-likes" data-source="perf" data-field="curtidas_med" data-row="0">—</span></div>
+        <div class="kpi-sub"><span data-draw="p-coment" data-source="perf" data-field="coment_med" data-row="0">—</span> comentários por reel</div>
+      </div>
+      <div class="kpi" id="kpi-seguidores" data-embeddable="">
+        <div class="lbl">Seguidores</div>
+        <div class="v"><span data-draw="p-seg" data-source="perf" data-field="seguidores" data-row="0">—</span></div>
+        <div class="kpi-sub"><span class="delta" data-draw="p-seg-delta" data-source="perf" data-field="seguidores_delta" data-row="0">—</span> desde <span data-draw="p-seg-desde" data-source="perf" data-field="seguidores_desde" data-row="0">—</span></div>
+      </div>
+      <div class="kpi" id="kpi-horario" data-embeddable="">
+        <div class="lbl">Melhor horário</div>
+        <div class="v"><span data-draw="p-hora" data-source="perf" data-field="melhor_hora" data-row="0">—</span></div>
+        <div class="kpi-sub">mediana de <span data-draw="p-hora-med" data-source="perf" data-field="melhor_hora_mediana" data-row="0">—</span> views · <span data-draw="p-medidos" data-source="perf" data-field="reels_medidos" data-row="0">—</span> reels medidos na semana</div>
+      </div>
+    </div>
+    <div data-vista-p-painel="horario" id="grafico-horario" data-embeddable="" style="margin-top: var(--cds-gap-lg)">
+      <div class="chart" data-draw="c-horario" data-source="por_horario"></div>
+      <div class="legend"><span><i style="background: var(--sg-ok)"></i>melhor horário</span><span><i data-draw="lg-reel"></i>mediana de views na hora</span><span>· barras claras: menos de 3 reels</span></div>
+    </div>
+    <div data-vista-p-painel="volume" id="grafico-volume" data-embeddable="" hidden="" style="margin-top: var(--cds-gap-lg)">
+      <div class="chart" data-draw="c-volume" data-source="volume_views"></div>
+      <div class="legend"><span>Cada ponto é um dia. Se os pontos à direita (mais reels) ficam mais baixos, o volume está diluindo as visualizações.</span></div>
+    </div>
+    <details class="mais-vistos">
+      <summary>Mais e menos vistos da semana</summary>
+    <div class="duo-lista">
+      <div>
+        <div class="lbl">Mais vistos · 7 dias</div>
+        <div class="tbl">
+          <table data-source="desempenho" data-row-key="codigo">
+            <thead><tr><th data-field="data">Publicado</th><th data-field="views">Views</th><th data-field="likes">Curtidas</th><th data-field="link">Link</th></tr></thead>
+            <tbody data-draw="t-top"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="lbl">Menos vistos · 7 dias</div>
+        <div class="tbl">
+          <table data-source="desempenho" data-row-key="codigo">
+            <thead><tr><th data-field="data">Publicado</th><th data-field="views">Views</th><th data-field="likes">Curtidas</th><th data-field="link">Link</th></tr></thead>
+            <tbody data-draw="t-baixo"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    </details>
+    <button type="button" class="nota-btn" aria-expanded="false">Como ler</button><p class="muted" style="margin: var(--cds-gap-md) 0 0">Visualizações e curtidas são o total de cada reel na última leitura. As comparações usam só reels com 24 horas ou mais.</p>
+  </section>
+
+  </div>
+
+  <div class="pagina" id="pg-historico" role="tabpanel" data-pagina="" data-grupo="pg-arquivo" hidden="">
+  <section class="painel" id="historico" aria-label="Histórico">
+    <div class="sec-head">
+      <h2>Histórico · <span data-draw="periodo-nome">—</span></h2>
+      <div class="controles">
+        <div class="seg" role="group" aria-label="Gráfico">
+          <button type="button" data-vista="barras" aria-pressed="true">Por dia</button>
+          <button type="button" data-vista="mapa" aria-pressed="false">Horários</button>
+        </div>
+        <div class="seg" role="group" aria-label="Período dos gráficos">
+          <button type="button" data-periodo="7" aria-pressed="false">7 dias</button>
+          <button type="button" data-periodo="15" aria-pressed="true">15 dias</button>
+          <button type="button" data-periodo="tudo" aria-pressed="false">Tudo</button>
+        </div>
+      </div>
+    </div>
+    <div id="grafico-reels" data-vista-painel="barras" data-embeddable="">
+      <div class="chart" data-draw="c-reels" data-source="por_dia"></div>
+      <div class="legend">
+        <span><i style="background: var(--sg-ok)"></i>meta batida</span>
+        <span><i data-draw="lg-reel"></i>abaixo da meta</span>
+        <span><span class="ln"></span>meta</span>
+        <span><span class="ln dot"></span>média</span>
+        <span>· clique numa barra para ver o dia</span>
+      </div>
+    </div>
+    <div id="mapa-horarios" data-vista-painel="mapa" data-embeddable="" hidden="">
+      <div class="chart heat" data-draw="c-heat" data-source="por_hora"></div>
+      <div class="legend">
+        <span>menos<span class="escala" data-draw="lg-heat"></span>mais reels na hora</span>
+        <span><i style="border: 1px solid var(--cds-chart-reference); border-radius: 2px"></i>janela 08h–20h</span>
+      </div>
+    </div>
+  </section>
+
+  </div>
+
+  <div class="pagina" id="pg-dia" role="tabpanel" data-pagina="" data-grupo="pg-arquivo" hidden="">
+  <section class="painel" id="dia">
+    <div class="sec-head">
+      <h2>Dia em detalhe</h2>
+      <select class="dash-select" data-draw="sel-dia" data-source="por_dia" aria-label="Dia"></select>
+    </div>
+    <div class="chips" data-draw="d-chips" data-source="por_dia"></div>
+    <div class="chart linha" data-draw="c-linha" data-source="publicacoes"></div>
+    <div class="legend">
+      <span><i style="background: var(--cds-chart-reference); opacity: 0.4; border-radius: 2px"></i>janela 08h–20h</span>
+      <span><i data-draw="lg-reel"></i>reel</span>
+      <span><i data-draw="lg-feed"></i>feed</span>
+      <span><i style="background: var(--cds-chart-status-critical)"></i>excluída</span>
+    </div>
+    <details>
+      <summary>Lista de publicações do dia</summary>
+      <div class="tbl dentro">
+        <table data-source="publicacoes" data-row-key="codigo">
+          <thead><tr><th data-field="hora">Horário</th><th data-field="tipo">Tipo</th><th data-field="link">Link</th><th data-field="status">Status</th></tr></thead>
+          <tbody data-draw="t-pubs"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  </div>
+
+  <div class="pagina" id="pg-listas" role="tabpanel" data-pagina="" data-grupo="pg-arquivo" hidden="">
+  <div>
+    <details id="listas" open="">
+      <summary>Posts no feed, excluídas e leituras</summary>
+      <div class="dentro">
+        <div class="tabs" role="tablist" aria-label="Listas">
+          <button type="button" role="tab" id="tab-feed" aria-controls="painel-feed" aria-selected="true">Posts no feed</button>
+          <button type="button" role="tab" id="tab-exc" aria-controls="painel-exc" aria-selected="false" tabindex="-1">Excluídas ou arquivadas</button>
+          <button type="button" role="tab" id="tab-col" aria-controls="painel-col" aria-selected="false" tabindex="-1">Leituras</button>
+        </div>
+        <div role="tabpanel" id="painel-feed" aria-labelledby="tab-feed" data-painel="">
+          <p class="muted">Fotos e carrosséis dos últimos 31 dias (sem os reels), do mais recente ao mais antigo.</p>
+          <div class="tbl">
+            <table data-source="publicacoes" data-row-key="codigo">
+              <thead><tr><th data-field="data">Dia</th><th data-field="hora">Horário</th><th data-field="link">Link</th><th data-field="status">Status</th></tr></thead>
+              <tbody data-draw="t-feedlist"></tbody>
+            </table>
+          </div>
+        </div>
+        <div role="tabpanel" id="painel-exc" aria-labelledby="tab-exc" data-painel="" hidden="">
+          <p class="muted">Publicações lidas antes que não aparecem mais no perfil. O Instagram não informa se foram excluídas ou arquivadas.</p>
+          <div class="tbl">
+            <table data-source="publicacoes" data-row-key="codigo">
+              <thead><tr><th data-field="data">Publicada em</th><th data-field="hora">Horário</th><th data-field="tipo">Tipo</th><th data-field="link">Link</th><th data-field="excluida_em">Detectada em</th></tr></thead>
+              <tbody data-draw="t-exc"></tbody>
+            </table>
+          </div>
+        </div>
+        <div role="tabpanel" id="painel-col" aria-labelledby="tab-col" data-painel="" hidden="">
+          <p class="muted">Cada leitura do perfil, da mais recente à mais antiga.</p>
+          <div class="tbl">
+            <table data-source="coletas" data-row-key="coleta_em">
+              <thead><tr><th data-field="data">Data</th><th data-field="hora">Hora</th><th data-field="reels_hoje">Reels no dia</th><th data-field="feed_hoje">Feed no dia</th><th data-field="novas">Novas</th><th data-field="excluidas_hoje">Excluídas</th><th data-field="posts_no_perfil">Posts no perfil</th></tr></thead>
+              <tbody data-draw="t-col"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details id="exportar">
+      <summary>Exportar relatório</summary>
+      <div class="dentro">
+        <p class="resumo-exp">No período: <b data-draw="exp-resumo" data-source="publicacoes">—</b></p>
+        <div class="exp-linha">
+          <select class="dash-select" id="exp-periodo" aria-label="Período do relatório">
+            <option value="hoje">Hoje</option>
+            <option value="ontem" selected="">Ontem</option>
+            <option value="7d">Últimos 7 dias</option>
+            <option value="15d">Últimos 15 dias</option>
+            <option value="tudo">Últimos 31 dias</option>
+          </select>
+          <button type="button" class="btn" data-exp="html">Relatório</button>
+          <button type="button" class="btn sec" data-exp="csv">Planilha</button>
+          <button type="button" class="btn sec" data-exp="txt">Resumo em texto</button>
+        </div>
+        <p class="muted">O relatório abre no navegador com a marca Saint Germain; para PDF, use Imprimir → Salvar como PDF. A planilha abre no Excel ou no Google Planilhas; o resumo é pronto para WhatsApp ou e-mail.</p>
+        <p class="msg ok" data-msg="ok" hidden="">Arquivo enviado para download.</p>
+        <p class="msg" data-msg="declined" hidden="">Download cancelado.</p>
+        <p class="msg bad" data-msg="erro" hidden="">Não foi possível gerar o arquivo agora. Tente de novo em alguns segundos.</p>
+        <p class="msg bad" data-msg="vazio" hidden="">Ainda não há publicações carregadas para esse período.</p>
+        <p class="msg" data-msg="off" hidden="">Este aparelho não permite baixar arquivos por aqui. Use Compartilhar → Exportar → PDF no topo da página.</p>
+      </div>
+    </details>
+  </div>
+
+  </div>
+
+  <div class="pagina" id="pg-feed" role="tabpanel" data-pagina data-frente="feed" hidden>
+  <section class="painel feed" id="feed-instagram" aria-label="Feed do Instagram">
+    <div class="feed-topo" data-draw="feed-topo" data-source="feed_view"></div>
+    <div class="feed-grade" data-draw="feed-grade" data-source="feed_view"></div>
+    <p class="muted feed-nota" data-draw="feed-nota" data-source="feed_view">—</p>
+  </section>
+  </div>
+
+  <div class="pagina" id="pg-org-achados" role="tabpanel" data-pagina hidden>
+  <button type="button" class="nota-btn" aria-expanded="false">Como ler</button><p class="muted intro-achados">O que faz um reel ter mais visualizações no período escolhido: quando sai, como o vídeo é montado e o que a legenda diz. Cada barra é a mediana de views por reel do grupo; a linha tracejada é a mediana geral. Toque num período do dia ou num dia da semana para filtrar a visão geral.<span class="so-mob"> Reels de poucas horas ainda estão acumulando visualizações, então períodos curtos comparam reels em fases diferentes.</span></p>
+  <section class="painel achado" id="oach-periodo" data-embeddable aria-label="Período do dia">
+    <h2><span class="so-desk">1 · </span>Horário de publicação</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <p class="ach-tit" data-draw="oach-t-periodo" data-source="org_grupos">—</p>
+    <div class="chart" data-draw="oach-c-periodo" data-source="org_grupos"></div>
+  </section>
+  <section class="painel achado" id="oach-dia" data-embeddable aria-label="Dia da semana">
+    <h2><span class="so-desk">2 · </span>Dia da semana</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <p class="ach-tit" data-draw="oach-t-dia" data-source="org_grupos">—</p>
+    <div class="chart" data-draw="oach-c-dia" data-source="org_grupos"></div>
+  </section>
+  <section class="painel achado" id="oach-volume" data-embeddable aria-label="Volume do dia">
+    <h2><span class="so-desk">3 · </span>Quantos reels no mesmo dia</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <p class="ach-tit" data-draw="oach-t-volume" data-source="org_grupos">—</p>
+    <div class="chart" data-draw="oach-c-volume" data-source="org_grupos"></div>
+  </section>
+  <section class="painel achado" id="oach-receita" data-embeddable aria-label="A estrutura que mais rende">
+    <h2>A estrutura que mais rende</h2>
+    <button type="button" class="nota-btn" aria-expanded="false">Como ler</button><p class="muted">Em cada característica, o grupo com a maior mediana de views por reel e quanto ele fica acima ou abaixo da mediana geral. A parte visual (abertura, texto na tela, cenário e tipo) só existe nos reels já classificados; duração e legenda são lidas em todos.</p>
+    <ul class="receita" data-draw="oach-receita" data-source="org_estrutura"></ul>
+    <p class="muted" data-draw="oach-geral" data-source="org_estrutura">—</p>
+    <p class="muted so-desk" data-draw="oach-cobertura" data-source="org_legendas">—</p>
+  </section>
+  <section class="painel achado" id="oach-abertura" data-embeddable aria-label="Abertura do vídeo">
+    <h2><span class="so-desk">4 · </span>O que aparece no primeiro segundo</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <p class="ach-tit" data-draw="oach-t-abertura" data-source="org_estrutura">—</p>
+    <div class="chart" data-draw="oach-c-abertura" data-source="org_estrutura"></div>
+  </section>
+  <section class="painel achado" id="oach-texto" data-embeddable aria-label="Texto na tela">
+    <h2><span class="so-desk">5 · </span>Texto escrito na tela</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <p class="ach-tit" data-draw="oach-t-texto" data-source="org_estrutura">—</p>
+    <div class="chart" data-draw="oach-c-texto" data-source="org_estrutura"></div>
+  </section>
+  <section class="painel achado" id="oach-cenario" data-embeddable aria-label="Cenário">
+    <h2><span class="so-desk">6 · </span>Onde foi gravado</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <p class="ach-tit" data-draw="oach-t-cenario" data-source="org_estrutura">—</p>
+    <div class="chart" data-draw="oach-c-cenario" data-source="org_estrutura"></div>
+  </section>
+  <section class="painel achado" id="oach-tipo" data-embeddable aria-label="Tipo de vídeo">
+    <h2><span class="so-desk">7 · </span>Tipo de vídeo</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <p class="ach-tit" data-draw="oach-t-tipo" data-source="org_estrutura">—</p>
+    <div class="chart" data-draw="oach-c-tipo" data-source="org_estrutura"></div>
+  </section>
+  <section class="painel achado" id="oach-duracao" data-embeddable aria-label="Duração">
+    <h2><span class="so-desk">8 · </span>Duração do vídeo</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <p class="ach-tit" data-draw="oach-t-duracao" data-source="org_estrutura">—</p>
+    <div class="chart" data-draw="oach-c-duracao" data-source="org_estrutura"></div>
+  </section>
+  <section class="painel achado" id="oach-chamada" data-embeddable aria-label="Chamada na legenda">
+    <h2><span class="so-desk">9 · </span>Chamada na legenda</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <p class="ach-tit" data-draw="oach-t-chamada" data-source="org_estrutura">—</p>
+    <div class="chart" data-draw="oach-c-chamada" data-source="org_estrutura"></div>
+  </section>
+  <section class="painel achado" id="oach-preco" data-embeddable aria-label="Preço na legenda">
+    <h2><span class="so-desk">10 · </span>Preço ou desconto na legenda</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <p class="ach-tit" data-draw="oach-t-preco" data-source="org_estrutura">—</p>
+    <div class="chart" data-draw="oach-c-preco" data-source="org_estrutura"></div>
+  </section>
+  <section class="painel achado" id="oach-tamanho" data-embeddable aria-label="Tamanho da legenda">
+    <h2><span class="so-desk">11 · </span>Tamanho da legenda</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <p class="ach-tit" data-draw="oach-t-tamanho" data-source="org_estrutura">—</p>
+    <div class="chart" data-draw="oach-c-tamanho" data-source="org_estrutura"></div>
+  </section>
+  <section class="painel achado" id="oach-hashtags" data-embeddable aria-label="Hashtags">
+    <h2><span class="so-desk">12 · </span>Hashtags</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <p class="ach-tit" data-draw="oach-t-hashtags" data-source="org_legendas">—</p>
+  </section>
+  <section class="painel" id="oach-extremos" data-embeddable aria-label="Os que mais e os que menos renderam">
+    <h2>Os que mais e os que menos renderam</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <button type="button" class="nota-btn" aria-expanded="false">Como ler</button><p class="muted">Os 6 reels classificados com mais views no período e os 6 com menos, todos publicados há mais de 24 horas. Toque para abrir no Instagram.</p>
+    <h3 class="sub-extremos">Mais vistos</h3>
+    <div class="galeria" data-draw="oach-mais" data-source="org_extremos"></div>
+    <h3 class="sub-extremos">Menos vistos</h3>
+    <div class="galeria" data-draw="oach-menos" data-source="org_extremos"></div>
+  </section>
+  <p class="muted so-desk">Reels de poucas horas ainda estão acumulando visualizações, então períodos curtos comparam reels em fases diferentes.</p>
+  </div>
+
+
+
+
+
+
+  <div class="pagina" id="pg-resumo" role="tabpanel" data-pagina="" data-frente="resumo" hidden="">
+  <div class="filtros" id="resumo-periodo" style="margin: 0 0 var(--cds-gap-lg)"><label class="muted" for="rm-mes-sel">Período</label> <select class="dash-select" id="rm-mes-sel" data-draw="rm-mes-sel" aria-label="Período do resumo"></select></div>
+  <section class="painel" id="resumo-geral" data-rm-se="geral" hidden="" aria-label="Conta no geral">
+    <div class="sec-head"><h2>Conta no geral</h2><span class="muted"><span data-draw="ge-de" data-source="resumo_geral" data-field="de" data-row="0">—</span> a <span data-draw="ge-ate" data-source="resumo_geral" data-field="ate" data-row="0">—</span></span></div>
+    <div class="kpis-pago">
+      <div class="kpi" id="kpi-ge-views" data-embeddable=""><div class="lbl">Visualizações</div><div class="v" data-draw="ge-views" data-source="resumo_geral" data-field="views" data-row="0">—</div><div class="sub">tudo o que a conta exibiu, com anúncios</div></div>
+      <div class="kpi" id="kpi-ge-alcance" data-embeddable=""><div class="lbl">Alcance por dia, em média</div><div class="v" data-draw="ge-alcance" data-source="resumo_geral" data-field="alcance_dia" data-row="0">—</div><div class="sub">contas diferentes em cada dia</div></div>
+      <div class="kpi" id="kpi-ge-inter" data-embeddable=""><div class="lbl">Interações</div><div class="v" data-draw="ge-inter" data-source="resumo_geral" data-field="interacoes" data-row="0">—</div><div class="sub"><span data-draw="ge-taxa" data-source="resumo_geral" data-field="taxa" data-row="0">—</span> das visualizações</div></div>
+      <div class="kpi" id="kpi-ge-novos" data-embeddable=""><div class="lbl">Novos seguidores</div><div class="v" data-draw="ge-novos" data-source="resumo_geral" data-field="novos_seguidores" data-row="0">—</div><div class="sub">sem descontar quem saiu</div></div>
+    </div>
+    <div class="kpis-pago" style="margin-top: var(--cds-gap-lg)">
+      <div class="kpi" id="kpi-ge-visitas" data-embeddable=""><div class="lbl">Visitas ao perfil</div><div class="v" data-draw="ge-visitas" data-source="resumo_geral" data-field="visitas" data-row="0">—</div><div class="sub">no período</div></div>
+      <div class="kpi" id="kpi-ge-cliques" data-embeddable=""><div class="lbl">Cliques no link</div><div class="v" data-draw="ge-cliques" data-source="resumo_geral" data-field="cliques" data-row="0">—</div><div class="sub">no período</div></div>
+      <div class="kpi" id="kpi-ge-curtidas" data-embeddable=""><div class="lbl">Curtidas nas publicações</div><div class="v" data-draw="ge-curtidas" data-source="resumo_geral" data-field="curtidas" data-row="0">—</div><div class="sub">e <span data-draw="ge-coment" data-source="resumo_geral" data-field="comentarios" data-row="0">—</span> comentários</div></div>
+      <div class="kpi" id="kpi-ge-shares" data-embeddable=""><div class="lbl">Compartilhamentos</div><div class="v" data-draw="ge-shares" data-source="resumo_geral" data-field="compartilhamentos" data-row="0">—</div><div class="sub">e <span data-draw="ge-saves" data-source="resumo_geral" data-field="salvamentos" data-row="0">—</span> salvamentos</div></div>
+    </div>
+    <button type="button" class="nota-btn" aria-expanded="false">Como ler</button><p class="muted" lang="pt-BR">Números da conta inteira, com anúncios, por isso bem maiores que a soma dos reels. Vêm do Meta Business Suite e, nos dias mais novos, do Windsor. Visitas ao perfil e cliques no link só entram pela importação do Business Suite, até <span data-draw="ge-visitas-ate">—</span>. Curtidas, comentários, compartilhamentos e salvamentos são o acumulado de <span data-draw="ge-pub">—</span> reels e posts publicados no período; os <span data-draw="ge-stories">—</span> stories ficam de fora dessa conta.</p>
+  </section>
+
+  <section class="painel" id="geral-meses" data-rm-se="geral" hidden="" data-embeddable="" aria-label="Conta no geral, mês a mês">
+    <div class="sec-head"><h2>Conta no geral, mês a mês</h2></div>
+    <div class="tbl">
+      <table data-source="geral_tabela" data-row-key="mes">
+        <thead><tr><th data-field="nome">Mês</th><th data-field="views">Visualizações</th><th data-field="alcance_dia">Alcance por dia</th><th data-field="interacoes">Interações</th><th data-field="novos_seguidores">Novos seguidores</th><th data-field="visitas">Visitas ao perfil</th><th data-field="cliques">Cliques no link</th></tr></thead>
+        <tbody data-draw="t-ge-meses"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="painel" id="resumo-seguidores" data-rm-se="com" aria-label="Seguidores no mês">
+    <div class="sec-head"><h2>Seguidores</h2></div>
+    <div class="kpis-pago">
+      <div class="kpi" id="kpi-rm-seg" data-embeddable=""><div class="lbl">Seguidores agora</div><div class="v" data-draw="rm-seg" data-source="resumo_mes" data-field="seg_atual" data-row="0">—</div><div class="sub">leitura de <span data-draw="rm-seg-quando" data-source="resumo_mes" data-field="seg_quando" data-row="0">—</span></div></div>
+      <div class="kpi" id="kpi-rm-saldo" data-embeddable=""><div class="lbl">Saldo no período</div><div class="v"><span class="delta" data-draw="ig-saldo" data-source="resumo_ig" data-field="saldo" data-row="0">—</span></div><div class="sub">de <span data-draw="ig-seg-de" data-source="resumo_ig" data-field="seg_de" data-row="0">—</span> a <span data-draw="ig-seg-ate" data-source="resumo_ig" data-field="seg_ate" data-row="0">—</span>, dias completos</div></div>
+      <div class="kpi" id="kpi-rm-novos" data-embeddable=""><div class="lbl">Novos seguidores</div><div class="v" data-draw="ig-novos" data-source="resumo_ig" data-field="novos" data-row="0">—</div><div class="sub so-desk">começaram a seguir</div></div>
+      <div class="kpi" id="kpi-rm-saidas" data-embeddable=""><div class="lbl">Deixaram de seguir</div><div class="v" data-draw="ig-saidas" data-source="resumo_ig" data-field="saidas" data-row="0">—</div><div class="sub so-desk">ou saíram do Instagram</div></div>
+    </div>
+  </section>
+
+  <section class="painel" id="resumo-trafego" aria-label="Tráfego no mês">
+    <div class="sec-head"><h2>Reels</h2></div>
+    <div class="kpis-pago">
+      <div class="kpi" id="kpi-rm-reels" data-embeddable=""><div class="lbl">Reels publicados</div><div class="v" data-draw="rm-reels" data-source="resumo_mes" data-field="reels_mes" data-row="0">—</div><div class="sub" data-rm-se="com">e <span data-draw="rm-feed" data-source="resumo_mes" data-field="feed_mes" data-row="0">—</span> posts no feed</div></div>
+      <div class="kpi" id="kpi-rm-views" data-embeddable=""><div class="lbl">Visualizações dos reels</div><div class="v" data-draw="rm-views" data-source="resumo_mes" data-field="views_mes" data-row="0">—</div><div class="sub"><span data-draw="rm-views-media" data-source="resumo_mes" data-field="views_media" data-row="0">—</span> por reel, em média</div></div>
+      <div class="kpi" id="kpi-rm-melhor" data-embeddable=""><div class="lbl">Reel mais visto</div><div class="v" data-draw="rm-melhor-views" data-source="resumo_mes" data-field="melhor_views" data-row="0">—</div><div class="sub">publicado em <span data-draw="rm-melhor-data" data-source="resumo_mes" data-field="melhor_data" data-row="0">—</span> · <span data-draw="rm-melhor-link">—</span></div></div>
+    </div>
+    <div class="kpis-pago" data-rm-se="vivo" style="margin-top: var(--cds-gap-lg)">
+      <div class="kpi" id="kpi-rm-ig-views" data-embeddable=""><div class="lbl">Visualizações de todo o conteúdo</div><div class="v" data-draw="ig-views" data-source="resumo_ig" data-field="views" data-row="0">—</div><div class="sub">reels, posts e stories, de <span data-draw="ig-de" data-source="resumo_ig" data-field="de" data-row="0">—</span> a <span data-draw="ig-ate" data-source="resumo_ig" data-field="ate" data-row="0">—</span></div></div>
+      <div class="kpi" id="kpi-rm-ig-alcance" data-embeddable=""><div class="lbl">Alcance por dia, em média</div><div class="v" data-draw="ig-alcance" data-source="resumo_ig" data-field="alcance_medio" data-row="0">—</div><div class="sub so-desk">contas diferentes que viram o conteúdo</div></div>
+    </div>
+    <div class="chart" id="resumo-dias" data-embeddable="" style="min-height: 220px; margin-top: var(--cds-gap-lg)" data-draw="c-rm-dias" data-source="resumo_mes_dias"></div>
+    <button type="button" class="nota-btn" aria-expanded="false">Como ler</button><p class="muted" lang="pt-BR">Visualizações dos reels por data de publicação (por mês, no ano todo), na leitura mais recente de cada reel. A barra clara é o dia ou o mês em andamento.</p>
+  </section>
+
+  <section class="painel" id="resumo-engajamento" data-rm-se="com" aria-label="Engajamento nos posts do mês">
+    <div class="sec-head"><h2>Engajamento nos posts</h2></div>
+    <div class="kpis-pago">
+      <div class="kpi" id="kpi-rm-ig-inter" data-rm-se="vivo" data-embeddable=""><div class="lbl">Interações no período</div><div class="v" data-draw="ig-inter" data-source="resumo_ig" data-field="interacoes" data-row="0">—</div><div class="sub"><span data-draw="ig-curtidas" data-source="resumo_ig" data-field="curtidas" data-row="0">—</span> curtidas e <span data-draw="ig-coment" data-source="resumo_ig" data-field="comentarios" data-row="0">—</span> comentários</div></div>
+      <div class="kpi" id="kpi-rm-ig-shares" data-embeddable=""><div class="lbl">Compartilhamentos</div><div class="v" data-draw="ig-shares" data-source="resumo_ig" data-field="compartilhamentos" data-row="0">—</div><div class="sub"><span data-draw="ig-saves" data-source="resumo_ig" data-field="salvamentos" data-row="0">—</span> salvamentos</div></div>
+      <div class="kpi" id="kpi-rm-ig-taxa" data-embeddable=""><div class="lbl">Taxa de engajamento</div><div class="v" data-draw="ig-taxa" data-source="resumo_ig" data-field="taxa" data-row="0">—</div><div class="sub so-desk">interações ÷ visualizações, todo o conteúdo</div></div>
+    </div>
+    <h3 class="muted" style="margin: var(--cds-gap-lg) 0 var(--cds-gap-sm); font-size: var(--cds-font-size-caption); letter-spacing: 0.12em; text-transform: uppercase; font-weight: normal">Reels publicados no período</h3>
+    <div class="kpis-pago">
+      <div class="kpi" id="kpi-rm-eng" data-embeddable=""><div class="lbl">Curtidas e comentários</div><div class="v" data-draw="rm-eng" data-source="resumo_mes" data-field="engajamento_mes" data-row="0">—</div><div class="sub"><span data-draw="rm-curtidas" data-source="resumo_mes" data-field="curtidas_mes" data-row="0">—</span> curtidas e <span data-draw="rm-coment" data-source="resumo_mes" data-field="comentarios_mes" data-row="0">—</span> comentários</div></div>
+      <div class="kpi" id="kpi-rm-eng-media" data-embeddable=""><div class="lbl">Por reel, em média</div><div class="v" data-draw="rm-eng-media" data-source="resumo_mes" data-field="engajamento_media" data-row="0">—</div><div class="sub">em <span data-draw="rm-eng-n" data-source="resumo_mes" data-field="reels_com_engajamento" data-row="0">—</span> reels lidos</div></div>
+      <div class="kpi" id="kpi-rm-eng-taxa" data-embeddable=""><div class="lbl">Taxa de engajamento</div><div class="v" data-draw="rm-eng-taxa" data-source="resumo_mes" data-field="engajamento_taxa" data-row="0">—</div><div class="sub so-desk">curtidas + comentários ÷ visualizações</div></div>
+    </div>
+    <button type="button" class="nota-btn" aria-expanded="false">Como ler</button><p class="muted" lang="pt-BR">O saldo é novos seguidores menos os que deixaram de seguir, só nos dias em que o Instagram informou os dois números. Curtidas e comentários são o total que os reels do período somam até a última leitura.</p>
+  </section>
+
+  <p class="muted" data-rm-se="sem" hidden="" lang="pt-BR">O total de seguidores e quem deixou de seguir só existem de dezembro de 2026 em diante, quando a leitura começou.</p>
+
+  <section class="painel" id="resumo-meses" data-embeddable="" aria-label="Mês a mês">
+    <div class="sec-head"><h2>Reels, mês a mês</h2></div>
+    <div class="tbl">
+      <table data-source="resumo_ano_meses" data-row-key="mes">
+        <thead><tr><th data-field="nome">Mês</th><th data-field="reels">Reels</th><th data-field="reels_dia">Reels por dia</th><th data-field="views">Visualizações</th><th data-field="views_media"><span class="so-desk">Média por reel</span><span class="so-mob">Por reel</span></th></tr></thead>
+        <tbody data-draw="t-rm-meses"></tbody>
+      </table>
+    </div>
+    <button type="button" class="nota-btn" aria-expanded="false">Como ler</button><p class="muted" lang="pt-BR">Toque em um mês, ou no total, para abrir o resumo dele. As visualizações são o total que os reels publicados naquele mês somam até a última leitura, não o que foi visto dentro do mês. Só entram reels que continuam no ar.</p>
+  </section>
+  </div>
+
+  <div class="pagina" id="pg-publicacoes" role="tabpanel" data-pagina="" hidden="">
+  <section class="painel" aria-label="Todas as publicações">
+    <div class="sec-head"><h2>Todas as publicações</h2><span class="muted" data-draw="pub-total">—</span></div>
+    <div class="filtros pub-filtros">
+      <select class="dash-select" id="pub-mes" data-draw="pub-mes" aria-label="Mês"></select>
+      <select class="dash-select" id="pub-tipo" aria-label="Tipo"><option value="">Todos os tipos</option><option value="reel">Reels</option><option value="feed">Feed</option><option value="story">Stories</option></select>
+      <select class="dash-select" id="pub-ordem" aria-label="Ordem"><option value="visualizacoes">Mais vistas</option><option value="curtidas">Mais curtidas</option><option value="comentarios">Mais comentadas</option><option value="compartilhamentos">Mais compartilhadas</option><option value="salvamentos">Mais salvas</option><option value="alcance">Maior alcance</option><option value="publicado_em">Mais recentes</option></select>
+    </div>
+    <div class="tbl"><table class="t-todas"><thead><tr><th>Publicação</th><th>Data</th><th>Visualizações</th><th>Alcance</th><th>Curtidas</th><th>Coment.</th><th>Compart.</th><th>Salvos</th></tr></thead><tbody data-draw="t-todas"></tbody></table></div>
+    <button type="button" class="btn-mais" id="pub-mais" hidden="">Mostrar mais</button>
+  </section>
+  </div>
+
+  <div class="pagina" id="pg-dados" role="tabpanel" data-pagina="" data-frente="dados" hidden="">
+  <section class="painel"><div class="sec-head"><h2>Atualização</h2></div>
+    <p id="estado">—</p>
+    <p class="muted">O painel lê o Windsor todo dia, por volta das 7h, e também quando alguém o abre com dados de mais de 6 horas. Cada leitura relê os últimos 30 dias, e nada é apagado do banco quando sai dessa janela.</p>
+  </section>
+  <section class="painel"><div class="sec-head"><h2>Importar arquivos</h2><label class="btn" for="arquivos">Escolher arquivos</label></div>
+    <input type="file" id="arquivos" multiple accept=".csv,.json" class="oculto">
+    <p class="muted">Aceita os CSVs do Meta Business Suite, como foram baixados, e a cópia de segurança deste painel. Visitas ao perfil e cliques no link só entram por aqui.</p>
+    <ul id="resultado"></ul>
+  </section>
+  <section class="painel"><div class="sec-head"><h2>Cópia de segurança</h2><button type="button" class="btn sec" id="copia">Baixar cópia</button></div>
+    <p class="muted">Um arquivo com todo o histórico, sem as imagens. Ele pode ser importado de volta aqui.</p>
+  </section>
+  <section class="painel"><div class="sec-head"><h2>Últimas atualizações</h2></div>
+    <div class="tbl"><table class="t-registros"><thead><tr><th>Quando</th><th>Origem</th><th>Situação</th><th>Detalhe</th></tr></thead><tbody data-draw="t-registros"></tbody></table></div>
+  </section>
+  <p><button type="button" class="btn sec" id="sair">Sair do painel</button></p>
+  </div>
+
+  <div class="pagina" id="pg-trend" role="tabpanel" data-pagina="" data-frente="trend" hidden="">
+  <section class="painel" id="trend-posts" aria-label="Referências em alta do nicho">
+    <div class="sec-head"><h2>Referências em alta do nicho</h2></div>
+    <p class="muted" lang="pt-BR"><span class="so-desk">Posts de outros perfis com mais curtidas e comentários nas hashtags do nicho, publicados nos últimos 60 dias. </span><span data-draw="tr-resumo" data-source="tendencias">—</span></p>
+    <div class="chips-per tr-chips" data-draw="tr-fontes" data-source="tendencias"></div>
+    <div class="tr-grade" data-draw="tr-grade" data-source="tendencias"></div>
+  </section>
+  </div>
+
+  <div class="pagina" id="pg-emalta" role="tabpanel" data-pagina="" data-frente="trend" hidden="">
+  <section class="painel" id="emalta-posts" aria-label="Em alta SG">
+    <div class="sec-head"><h2>Em alta SG</h2></div>
+    <p class="muted" lang="pt-BR"><span class="so-desk">Posts da marca e de terceiros que citam a Saint Germain (na hashtag #saintgermainbrand ou na legenda), com mais curtidas e comentários. </span><span data-draw="ea-resumo" data-source="tendencias">—</span></p>
+    <div class="chips-per tr-chips" data-draw="ea-fontes" data-source="tendencias"></div>
+    <div class="tr-grade" data-draw="ea-grade" data-source="tendencias"></div>
+  </section>
+  </div>
+
+  <div class="pagina" id="pg-seg" role="tabpanel" data-pagina data-frente="seg" hidden>
+  <section class="painel kpis-pago" id="seg-numeros" aria-label="Seguidores em números">
+    <div class="kpi" id="kpi-seg-atual" data-embeddable><div class="lbl">Seguidores agora</div><div class="v" data-draw="s-atual" data-source="seg_kpis" data-field="atual" data-row="0">—</div><div class="sub">leitura de <span data-draw="s-quando" data-source="seg_kpis" data-field="atual_quando" data-row="0">—</span></div></div>
+    <div class="kpi" id="kpi-seg-hoje" data-embeddable><div class="lbl">Hoje</div><div class="v"><span class="delta" data-draw="s-hoje" data-source="seg_kpis" data-field="hoje" data-row="0">—</span></div><div class="sub">contra <span data-draw="s-hoje-ref" data-source="seg_kpis" data-field="hoje_ref" data-row="0">—</span></div></div>
+    <div class="kpi" id="kpi-seg-7d" data-embeddable><div class="lbl">Últimos 7 dias</div><div class="v"><span class="delta" data-draw="s-sete" data-source="seg_kpis" data-field="sete" data-row="0">—</span></div><div class="sub">desde <span data-draw="s-sete-desde" data-source="seg_kpis" data-field="sete_desde" data-row="0">—</span></div></div>
+    <div class="kpi" id="kpi-seg-total" data-embeddable><div class="lbl">Desde o início da leitura</div><div class="v"><span class="delta" data-draw="s-total" data-source="seg_kpis" data-field="total" data-row="0">—</span></div><div class="sub"><span data-draw="s-media" data-source="seg_kpis" data-field="media_dia" data-row="0">—</span> por dia desde <span data-draw="s-desde" data-source="seg_kpis" data-field="desde" data-row="0">—</span></div></div>
+  </section>
+
+  <section class="exec" id="seg-resumo" data-embeddable="" aria-label="Seguidores em resumo">
+    <h2>Em resumo</h2>
+    <button type="button" class="abre" aria-expanded="false" aria-label="Abrir ou fechar"></button>
+    <ul>
+      <li lang="pt-BR"><span class="k">Melhor dia</span> <b data-draw="s-melhor" data-source="seg_kpis" data-field="melhor_dia" data-row="0">—</b>, com <b data-draw="s-melhor-var" data-source="seg_kpis" data-field="melhor_var" data-row="0">—</b> seguidores.</li>
+      <li lang="pt-BR"><span class="k">Quedas</span> <b data-draw="s-queda" data-source="seg_kpis" data-field="dias_queda" data-row="0">—</b> de <b data-draw="s-medidos" data-source="seg_kpis" data-field="dias_medidos" data-row="0">—</b> dias completos fecharam com menos seguidores que o dia anterior.</li>
+    </ul>
+  </section>
+
+  <section class="painel" id="seg-evolucao" data-embeddable aria-label="Seguidores a cada leitura">
+    <div class="sec-head"><h2>Seguidores a cada leitura</h2></div>
+    <div class="chart" style="min-height: 220px" data-draw="c-seg-linha" data-source="seg_leituras"></div>
+  </section>
+
+  <section class="painel" id="seg-por-dia" data-embeddable aria-label="Ganho ou perda por dia">
+    <div class="sec-head"><h2>Ganho ou perda por dia</h2></div>
+    <div class="chart" style="min-height: 220px" data-draw="c-seg-dias" data-source="seg_dias"></div>
+    <div class="legend"><span><i style="background: var(--sg-ok)"></i>ganhou seguidores</span><span><i style="background: var(--color-bad)"></i>perdeu seguidores</span><span>· barra clara: hoje, ainda em andamento</span></div>
+  </section>
+
+  <section class="painel" id="seg-tabela" aria-label="Dia a dia">
+    <div class="sec-head"><h2>Dia a dia</h2></div>
+    <div class="tbl">
+      <table data-source="seg_dias" data-row-key="data">
+        <thead><tr><th data-field="data">Dia</th><th data-field="seguidores">Seguidores<span class="so-desk"> no fim do dia</span></th><th data-field="variacao"><span class="so-desk">Ganho ou perda</span><span class="so-mob">Saldo</span></th><th data-field="leituras">Leituras</th></tr></thead>
+        <tbody data-draw="t-seg"></tbody>
+      </table>
+    </div>
+    <button type="button" class="nota-btn" aria-expanded="false">Como ler</button><p class="muted" lang="pt-BR">Cada número é o saldo: quem começou a seguir menos quem deixou de seguir. A leitura do total começou em 17/12/2026. Quando um dia fica sem leitura, o saldo dele entra somado no próximo dia lido.</p>
+  </section>
+  </div>
+
+  <button type="button" class="nota-btn" data-frente-so="resumo" hidden="" aria-expanded="false">Sobre os dados</button><p class="muted rodape" data-frente-so="resumo" hidden="" lang="pt-BR">Resumo do mês ou do ano escolhido, de janeiro de 2026 em diante, no fuso de Brasília. Tudo fica guardado no banco do painel.</p>
+  <button type="button" class="nota-btn" data-frente-so="org" aria-expanded="false">Sobre os dados</button><p class="muted rodape" data-frente-so="org">Meta: <span data-draw="meta">—</span> reels por dia, publicados das 08h às 20h, aparecendo ou não no feed. Posts no feed não têm meta. O painel lê o Instagram todo dia de manhã e sempre que alguém o abre com dados de mais de 6 horas.</p>
 </div>
-<div id="dica" class="dica" hidden></div>
-<script type="module" src="/app.js"></script>
+
+<p class="sg-aviso" id="aviso" role="status" hidden></p>
+<script defer src="/d3.min.js"></script>
+<script defer src="/dash.js"></script>
+<script defer src="/dados.js"></script>
+<script defer src="/sg-assets.js"></script>
+<script defer src="/painel.js"></script>
+<script defer src="/sg-estrutura.js"></script>
+<script defer src="/sg-seg.js"></script>
+<script defer src="/sg-resumo.js"></script>
+<script defer src="/sg-trend.js"></script>
+<script defer src="/sg-app.js"></script>
+<script defer src="/sg-lista.js"></script>
+<script defer src="/sg-mobile.js"></script>
+<script defer src="/sistema.js"></script>
 </body>
 </html>

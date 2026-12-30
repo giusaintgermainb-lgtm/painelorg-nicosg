@@ -1,0 +1,76 @@
+/* O dia de hoje no calendário herdava o layout do bloco "Hoje" */
+.sg .f-cal-dias button.hoje { display: block; }
+
+/* Celular: menos texto, um menu por vez e tabelas que cabem na tela */
+.sg .nota-btn, .sg .abre, .sg .f-mais, .sg .so-mob { display: none; }
+@media screen and (max-width: 560px) {
+  .sg .so-desk { display: none; }
+  .sg .so-mob { display: inline; }
+  .sg { gap: var(--cds-gap-lg); }
+  .sg .pagina { gap: var(--cds-gap-lg); }
+
+  /* Abertura */
+  .sg .capa-txt, .sg .capa-pilares { display: none; }
+
+  .sg .capa-dados { gap: 5px; flex-wrap: nowrap; }
+  .sg .capa-dados > div { padding: 9px 9px; }
+  .sg .capa-dados dt { letter-spacing: 0.02em; }
+  .sg .capa-dados dd { font-size: 17px; }
+
+  /* Topo */
+  .sg h1 { font-size: 20px; letter-spacing: 0.1em; }
+  .sg .masthead { border-bottom: 0; padding-bottom: 0; }
+  .sg .masthead .lead:not([data-frente-so="org"]) { display: none; }
+
+  /* Menu principal numa linha só */
+  .sg .frente-linha, .sg .menu, .sg .filtros { margin-top: 0; }
+  .sg .frente-linha .atalhos { display: none; }
+  .sg .frente { flex-wrap: nowrap; align-self: stretch; max-width: 100%; box-sizing: border-box; border-radius: 999px; overflow-x: auto; scrollbar-width: none; }
+  .sg .frente::-webkit-scrollbar { display: none; }
+  .sg .frente > button { flex: 1 0 auto; min-height: 38px; padding: 8px 6px; font-size: 11px; letter-spacing: 0.03em; white-space: nowrap; }
+  /* Páginas da seção: some quando há uma só */
+  .sg .menu:not(:has(> button:not([hidden]) ~ button:not([hidden]))) { display: none; }
+
+  /* Filtros */
+  .sg .filtros .f-cal { flex: 1 1 0; }
+  .sg .f-mais { display: inline-flex; align-items: center; flex: 1 1 0; gap: 8px; font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 8px 14px; min-height: 38px; cursor: pointer; }
+  .sg .f-mais::after { content: '+'; margin-left: auto; color: var(--color-fg-muted); }
+  .sg .f-mais[aria-expanded="true"]::after { content: '−'; }
+  .sg .f-mais[aria-expanded="false"] ~ .dash-select { display: none; }
+  .sg #filtros-ano .f-resumo { display: none; }
+  .sg #resumo-periodo { margin: 0 !important; }
+  .sg #resumo-periodo label { display: none; }
+  .sg #resumo-periodo .dash-select { flex: 1 1 100%; }
+
+  /* Números */
+  .sg .kpi .lbl { letter-spacing: 0.02em; }
+  .sg.sem-insights :is(#kpi-rm-saldo, #kpi-rm-novos, #kpi-rm-saidas, #kpi-rm-ig-views, #kpi-rm-ig-alcance, #kpi-rm-ig-inter, #kpi-rm-ig-shares, #kpi-rm-ig-taxa) { display: none; }
+  .sg.sem-insights .kpis-pago:not(:has(> .kpi:not(#kpi-rm-ig-views, #kpi-rm-ig-alcance, #kpi-rm-ig-inter, #kpi-rm-ig-shares, #kpi-rm-ig-taxa))) { display: none; }
+  .sg td a { white-space: nowrap; }
+
+  /* Notas longas atrás de "Como ler" */
+  .sg .nota-btn { display: block; font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); background: none; border: 0; padding: 10px 0; min-height: 40px; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .sg .nota-btn[hidden], .sg .nota-btn[aria-expanded="false"] + p { display: none; }
+  .sg .nota-btn + p { margin-top: 0 !important; }
+
+  /* Seções que abrem com um toque */
+  .sg section:has(> .abre) { position: relative; }
+  .sg section:has(> .abre) > h2 { padding-right: 32px; }
+  .sg .abre { display: block; position: absolute; top: 0; left: 0; right: 0; height: 52px; font: inherit; font-size: 18px; line-height: 1; text-align: right; color: var(--color-fg-muted); background: none; border: 0; padding: 0 var(--cds-pad-lg); cursor: pointer; }
+  .sg .abre::after { content: '+'; }
+  .sg .abre[aria-expanded="true"]::after { content: '−'; }
+  .sg .abre[aria-expanded="false"] ~ * { display: none; }
+  .sg .painel:has(> .abre[aria-expanded="false"]) { padding-top: 17px; padding-bottom: 17px; }
+  .sg .painel:has(> .abre) > h2 { margin: 0; line-height: 18px; }
+  .sg .exec:has(> .abre) { padding-top: 17px; padding-bottom: 17px; }
+  .sg .exec:has(> .abre) > h2 { margin: 0; line-height: 18px; }
+  .sg #pg-org-achados { gap: 8px; }
+  .sg #pg-org-achados > #oach-receita { order: -1; }
+  .sg #oach-receita .receita li { padding-top: 8px; padding-bottom: 8px; }
+
+  /* Tabelas */
+  .sg .tbl table { width: 100%; }
+  .sg .tbl th, .sg .tbl td { padding: 9px 8px 9px 0; white-space: nowrap; font-size: 13px; }
+  .sg .tbl th { font-size: 10px; letter-spacing: 0.04em; }
+  .sg #org-dias-perf :is(th, td):nth-child(3), .sg #seg-tabela :is(th, td):nth-child(4) { display: none; }
+}

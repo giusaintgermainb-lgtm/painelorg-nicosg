@@ -34,6 +34,9 @@ Site em HTML com histórico permanente. Uma rotina diária consulta o [Windsor.a
 - Os dados do Business Suite têm prioridade; o Windsor completa o que falta. Os dois últimos dias de cada exportação ficam provisórios e são atualizados pelo Windsor.
 - As **interações** do Windsor saem um pouco menores que as do Business Suite (cerca de 8% nos dias comparados), porque a Meta conta de formas diferentes em cada lugar.
 - Os números da conta incluem anúncios. Os de cada publicação são o total acumulado até a última leitura.
+- As capas são baixadas do Instagram, reduzidas e guardadas no banco. Duração, chamada, preço e hashtags são lidos automaticamente de cada reel.
+- **Trend**, **Em alta SG** e a classificação visual dos reels (abertura, texto na tela, cenário, tipo) não existem no Windsor: entram por arquivo, em **Dados > Importar arquivos**.
+- Uma publicação que estava numa leitura e some da leitura completa seguinte aparece como excluída ou arquivada.
 - Stories só são lidos enquanto estão no ar (24 horas), então a rotina diária pode perder algum. A exportação do Business Suite completa.
 
 ## Rodar no computador

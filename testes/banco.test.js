@@ -10,7 +10,7 @@ test('banco, login, importação e Windsor', { skip: !url }, async (t) => {
   const api = async (n) => (await import(`../api/${n}.js`)).default.fetch;
   const [entrar, dados, atualizar, importar] = await Promise.all(['entrar', 'dados', 'atualizar', 'importar'].map(api));
   const req = (m, corpo, h = {}) => new Request('http://x/', { method: m, body: corpo, headers: h });
-  await sql('truncate conta_diario, publicacoes, registros, tentativas, trava'); // recomeça vazio
+  await sql('truncate conta_diario, publicacoes, registros, tentativas, trava, capas, leituras, extras'); // recomeça vazio
   const hoje = hojeBR(), d = (n) => somaDias(hoje, -n);
 
   await t.test('sem login nada abre', async () => {
@@ -111,11 +111,43 @@ test('banco, login, importação e Windsor', { skip: !url }, async (t) => {
   });
 
   await t.test('a cópia de segurança volta igual', async () => {
-    const { formato, dias, publicacoes } = await ler();
+    const { formato, dias, publicacoes } = await ler(), semHora = ({ atualizado_em, ...x }) => x;
     await sql('truncate conta_diario, publicacoes');
     assert.equal((await importar(req('POST', JSON.stringify({ formato, dias, publicacoes }), { cookie }))).status, 200);
     const n = await ler();
-    assert.deepEqual([n.dias, n.publicacoes], [dias, publicacoes]);
+    assert.deepEqual([n.dias, n.publicacoes.map(semHora)], [dias, publicacoes.map(semHora)]);
     assert.equal((await importar(req('POST', '{"formato":"outro"}', { cookie }))).status, 400);
+  });
+
+  await t.test('exclusão, capas, leituras e referências', async () => {
+    const sharp = (await import('sharp')).default;
+    const foto = await sharp({ create: { width: 90, height: 160, channels: 3, background: '#123' } }).jpeg().toBuffer();
+    await sql('truncate publicacoes, registros, leituras, capas');
+    let some = false, pedidos = [];
+    globalThis.fetch = async (u) => {
+      u = new URL(u);
+      if (u.hostname.endsWith('cdninstagram.com')) { pedidos.push(u.href); return new Response(foto); }
+      const c = u.searchParams.get('fields');
+      if (c.includes('followers_count')) return new Response(JSON.stringify({ data: [{ account_id: '123456', followers_count: 50, media_count: 9 }] }));
+      if (!c.includes('media_shortcode') || u.searchParams.get('date_to') !== d(3)) return new Response('{"data":[]}');
+      const p = (cod, host) => ({ account_id: '123456', media_shortcode: cod, timestamp: d(4) + 'T15:00:00+0000', media_product_type: 'REELS', media_thumbnail_url: `https://${host}/${cod}.jpg` });
+      return new Response(JSON.stringify({ data: [p('Fica1', 'a.cdninstagram.com'), ...(some ? [] : [p('Some1', 'malicioso.example')])] }));
+    };
+    await atualizar(req('POST', undefined, { cookie }));
+    some = true; await sql('delete from registros');
+    const r = await atualizar(req('POST', undefined, { cookie }));
+    assert.equal(r.status, 200, JSON.stringify(await r.clone().json()));
+    const l = await ler(), por = Object.fromEntries(l.publicacoes.map((p) => [p.codigo, p]));
+    assert.ok(por.Some1.excluida_em && !por.Fica1.excluida_em);
+    assert.deepEqual([por.Fica1.capa, por.Some1.capa, pedidos.length], [true, false, 1], 'só baixa do Instagram, uma vez');
+    assert.deepEqual([l.leituras.length, l.leituras[0].seguidores, l.leituras[0].posts_no_perfil], [2, 50, 9]);
+    const capa = await api('capa'), q = (c, k) => capa(new Request('http://x/?c=' + c, { headers: k ? { cookie } : {} }));
+    assert.deepEqual([(await q('Fica1')).status, (await q('Fica1', 1)).status, (await q('nada', 1)).status], [401, 200, 404]);
+    const webp = Buffer.from(await (await q('Fica1', 1)).arrayBuffer()).toString('base64');
+    const j = { formato: 'painel-instagram-1', dias: [], publicacoes: [], leituras: [{ em: '2026-12-17T10:00:00-03:00', seguidores: 7 }], tendencias: [{ codigo: 'x', secao: 'trend', sprite: 'tr-1' }], capas: { 'tr-1': webp, 'tr-2': Buffer.from('<script>').toString('base64') } };
+    assert.equal((await importar(req('POST', JSON.stringify(j), { cookie }))).status, 200);
+    const n = await ler();
+    assert.deepEqual([n.leituras.length, n.tendencias[0].codigo], [3, 'x']);
+    assert.deepEqual([(await q('tr-1', 1)).status, (await q('tr-2', 1)).status], [200, 404], 'só aceita imagem');
   });
 });
