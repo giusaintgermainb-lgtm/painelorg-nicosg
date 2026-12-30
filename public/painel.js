@@ -1,7 +1,12 @@
 window.SG = {
-  META_REELS: 15,
-  // O Arquivo mostra sempre os últimos 31 dias
-  get INICIO() { return SG.menosDias(SG.hojeBR(), 30); },
+  // A meta de 15 por dia é só dos reels: nos estáticos ela não existe (NaN nunca é atingido nem desenhado)
+  get META_REELS() { return SG.estatico() ? NaN : 15; },
+  estatico: () => dash.universo() === 'feed',
+  // O Arquivo mostra os últimos 31 dias; nos estáticos, que saem poucas vezes por mês, os últimos 90
+  get JANELA() { return SG.estatico() ? 89 : 30; },
+  get SEMANA() { return SG.estatico() ? 90 : 7; },
+  get INICIO() { return SG.menosDias(SG.hojeBR(), SG.JANELA); },
+  teto: (meta, v) => (meta > 0 ? Math.max(meta, v) : v || 1),
   periodo: '15',
   diaSel: null,
   animou: {},
@@ -23,7 +28,8 @@ window.SG = {
   mostra: (tip, el, ev, nodes) => {
     const [px, py] = d3.pointer(ev, el);
     tip.style('display', null).selectAll('*').remove();
-    nodes.forEach(([tag, t]) => tip.append(tag).text(t));
+    const est = dash.universoDe(el) === 'feed';
+    nodes.forEach(([tag, t]) => tip.append(tag).text(est ? SG.troca(t) : t));
     const tw = tip.node().offsetWidth, W = el.clientWidth;
     tip.style('left', Math.max(0, Math.min(W - tw, px - tw / 2)) + 'px').style('top', Math.max(0, py - 40) + 'px');
   },
@@ -36,7 +42,7 @@ dash.calc('por_dia', {
   fn: (publicacoes) => {
     const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
     const fim = new Date(hoje + 'T12:00:00Z').getTime();
-    const inicio = fim - 30 * 86400000;
+    const inicio = fim - SG.JANELA * 86400000;
     const dias = [];
     for (let t = inicio; t <= fim; t += 86400000) {
       dias.push({ data: new Date(t).toISOString().slice(0, 10), reels: 0, feed: 0, excluidas: 0 });
@@ -277,8 +283,8 @@ dash.calc('por_hora', {
       .attr('x', (h) => x(h * 60)).attr('y', Hh - 4).attr('text-anchor', 'middle').text((h) => h + 'h');
     svg.append('line').attr('x1', padL).attr('x2', W - padR).attr('y1', eixo).attr('y2', eixo).style('stroke', 'var(--cds-chart-axis)');
     if (!o.compacto) {
-      svg.append('text').attr('x', 0).attr('y', yReel + 4).text('Reels');
-      svg.append('text').attr('x', 0).attr('y', yFeed + 4).text('Feed');
+      svg.append('text').attr('x', 0).attr('y', yReel + 4).text(SG.estatico() ? 'Posts' : 'Reels');
+      if (!SG.estatico()) svg.append('text').attr('x', 0).attr('y', yFeed + 4).text('Feed');
     }
     const reels = rows.filter((p) => p.tipo === 'reel' && p.status === 'ativa').map((p) => SG.min(p.hora)).sort((a, b) => a - b);
     if (reels.length > 1 && !o.compacto) {
@@ -336,10 +342,10 @@ dash.calc('por_hora', {
     if (rows.length < 2) return;
     const W = el.clientWidth || 200, Hh = 40, M = SG.META_REELS;
     const x = d3.scalePoint().domain(rows.map((d) => d.data)).range([3, W - 3]);
-    const y = d3.scaleLinear().domain([0, Math.max(M, d3.max(rows, (d) => d.reels)) * 1.1]).range([Hh - 3, 3]);
+    const y = d3.scaleLinear().domain([0, SG.teto(M, d3.max(rows, (d) => d.reels)) * 1.1]).range([Hh - 3, 3]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${Hh}`).attr('height', Hh)
       .attr('role', 'img').attr('aria-label', 'Reels por dia nos últimos 14 dias completos, com a meta');
-    svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(M)).attr('y2', y(M)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+    if (M) svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(M)).attr('y2', y(M)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
     const area = d3.area().x((d) => x(d.data)).y0(Hh - 3).y1((d) => y(d.reels));
     const linha = d3.line().x((d) => x(d.data)).y((d) => y(d.reels));
     svg.append('path').datum(rows).attr('d', area).style('fill', 'var(--sg-lilas)').style('opacity', 0.35);
@@ -373,13 +379,13 @@ dash.calc('por_hora', {
     const M = SG.META_REELS, hoje = SG.hojeBR();
     const W = el.clientWidth || 340, Hh = 260, m = { t: 22, r: 58, b: 38, l: 26 };
     const x = d3.scaleBand().domain(rows.map((d) => d.data)).range([m.l, W - m.r]).padding(0.28);
-    const ymax = Math.max(M, d3.max(rows, (d) => d.reels) || 0) * 1.15;
+    const ymax = SG.teto(M, d3.max(rows, (d) => d.reels) || 0) * 1.15;
     const y = d3.scaleLinear().domain([0, ymax]).range([Hh - m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${Hh}`).attr('height', Hh)
       .attr('role', 'img').attr('aria-label', `Reels por dia, ${NOMES[SG.periodo]}, com a meta de ${M}`);
-    svg.append('g').selectAll('line').data(y.ticks(4)).join('line')
+    svg.append('g').selectAll('line').data(y.ticks(4).filter(Number.isInteger)).join('line')
       .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).style('stroke', 'var(--cds-chart-grid)');
-    svg.append('g').selectAll('text').data(y.ticks(4)).join('text')
+    svg.append('g').selectAll('text').data(y.ticks(4).filter(Number.isInteger)).join('text')
       .attr('x', m.l - 6).attr('y', (d) => y(d) + 4).attr('text-anchor', 'end').text((d) => d);
     const larg = x.step();
     const cada = Math.max(1, Math.ceil(30 / larg));
@@ -394,10 +400,10 @@ dash.calc('por_hora', {
       .style('opacity', (d) => (d.data === hoje ? 0.45 : 1));
     const vals = x.bandwidth() >= 13 ? svg.append('g').selectAll('text').data(rows).join('text')
       .attr('x', (d) => x(d.data) + x.bandwidth() / 2).attr('y', (d) => y(d.reels) - 5).attr('text-anchor', 'middle')
-      .attr('class', 'lbl-forte').text((d) => d.reels) : null;
-    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(M)).attr('y2', y(M))
+      .attr('class', 'lbl-forte').text((d) => (M ? d.reels : d.reels || '')) : null;
+    if (M) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(M)).attr('y2', y(M))
       .style('stroke', 'var(--sg-ref)').style('stroke-dasharray', '5 4').style('stroke-width', 1.25);
-    svg.append('text').attr('x', W - m.r + 6).attr('y', y(M) + 4).text('meta ' + M).style('fill', 'var(--sg-c1)');
+    if (M) svg.append('text').attr('x', W - m.r + 6).attr('y', y(M) + 4).text('meta ' + M).style('fill', 'var(--sg-c1)');
     const comp = rows.filter((d) => d.data < hoje);
     if (comp.length) {
       const med = d3.mean(comp, (d) => d.reels);
@@ -418,8 +424,8 @@ dash.calc('por_hora', {
       .attr('y', m.t).attr('height', Hh - m.t - m.b).style('fill', 'transparent').style('cursor', 'pointer')
       .on('pointermove', (ev, d) => {
         bars.style('opacity', (b) => (b === d ? 1 : 0.35));
-        const st = d.reels >= M ? 'meta batida' : `faltaram ${M - d.reels}`;
-        SG.mostra(tip, el, ev, [['b', `${SG.semana(d.data)} ${SG.fmtDia(d.data)}`], ['span', ` · ${d.reels} de ${M} reels · ${d.data === hoje ? 'em andamento' : st}${d.feed ? ` · ${d.feed} feed` : ''}${d.excluidas ? ` · ${d.excluidas} excl.` : ''}`]]);
+        const st = !M ? '' : d.data === hoje ? ' · em andamento' : d.reels >= M ? ' · meta batida' : ` · faltaram ${M - d.reels}`;
+        SG.mostra(tip, el, ev, [['b', `${SG.semana(d.data)} ${SG.fmtDia(d.data)}`], ['span', ` · ${d.reels}${M ? ' de ' + M : ''} reels${st}${d.feed ? ` · ${d.feed} feed` : ''}${d.excluidas ? ` · ${d.excluidas} excl.` : ''}`]]);
       })
       .on('pointerleave', () => { bars.style('opacity', (b) => (b.data === hoje ? 0.45 : 1)); tip.style('display', 'none'); })
       .on('click', (ev, d) => {
@@ -477,7 +483,8 @@ dash.calc('por_hora', {
   });
 })();
 (() => {
-  const diaAtual = () => SG.diaSel || SG.hojeBR();
+  // Nos estáticos quase todo dia é vazio: abre no último dia com publicação
+  const diaAtual = () => SG.diaSel || (SG.estatico() && ((dash.data('por_dia').data || []).filter((d) => d.reels || d.excluidas).pop() || {}).data) || SG.hojeBR();
   const pubsDoDia = () => {
     const ds = dash.data('publicacoes');
     if (ds.status !== 'ok') return null;
@@ -487,7 +494,7 @@ dash.calc('por_hora', {
 
   dash.draw('sel-dia', (sel) => {
     const ds = dash.data('por_dia');
-    const rows = ds.status === 'ok' && ds.data ? ds.data.slice().reverse() : [];
+    const rows = ds.status === 'ok' && ds.data ? ds.data.filter((d) => !SG.estatico() || d.reels || d.excluidas).reverse() : [];
     const hoje = SG.hojeBR();
     sel.replaceChildren(...rows.map((d) => new Option(
       (d.data === hoje ? 'Hoje, ' : SG.semana(d.data) + ' ') + SG.fmtDia(d.data) + ` — ${d.reels} reels` + (d.feed ? `, ${d.feed} feed` : '') + (d.excluidas ? `, ${d.excluidas} excl.` : '') + (d.reels >= SG.META_REELS ? ' ✓' : ''), d.data)));
@@ -507,8 +514,8 @@ dash.calc('por_hora', {
     };
     const out = [];
     if (d) {
-      out.push(chip(`de ${SG.META_REELS} reels`, d.reels, 'reels', d.reels >= SG.META_REELS ? 'ok' : ''));
-      out.push(chip('no feed', d.feed, 'feed'));
+      out.push(chip(SG.estatico() ? 'no dia' : `de ${SG.META_REELS} reels`, d.reels, 'reels', d.reels >= SG.META_REELS ? 'ok' : ''));
+      if (!SG.estatico()) out.push(chip('no feed', d.feed, 'feed'));
       if (d.excluidas) out.push(chip('excluída(s)', d.excluidas, 'excluidas'));
     }
     const reels = rows.filter((p) => p.tipo === 'reel' && p.status === 'ativa');
@@ -605,6 +612,7 @@ dash.calc('por_hora', {
   const botoesPg = Array.from(document.querySelectorAll('.sg [data-ir]'));
   document.querySelectorAll('.sg .frente [data-frente]').forEach((b) => b.addEventListener('click', () => {
     const f = b.dataset.frente, ult = SG.ultimaPagina && SG.ultimaPagina[f];
+    if (b.dataset.tipo) SG.escolheTipo(b.dataset.tipo);
     abrirPagina(ult || ({ resumo: 'pg-resumo', seg: 'pg-seg', trend: 'pg-trend', feed: 'pg-feed', dados: 'pg-dados' })[f] || 'pg-ano', true);
   }));
   const paginas = () => Array.from(document.querySelectorAll('.sg [data-pagina]'));
@@ -615,12 +623,13 @@ dash.calc('por_hora', {
     const membros = paginas().filter((p) => (p.dataset.grupo || p.id) === grupo);
     if (!membros.length) return;
     paginas().forEach((p) => { p.hidden = !membros.includes(p); });
-    if (SG.ajustaPeriodo) SG.ajustaPeriodo();
     const frente = membros[0].dataset.frente || 'org';
+    SG.frente = frente; SG.ajustaTipo?.();
+    if (SG.ajustaPeriodo) SG.ajustaPeriodo();
     SG.ultimaPagina = Object.assign(SG.ultimaPagina || {}, { [frente]: grupo });
     botoesPg.forEach((b) => { b.hidden = (b.dataset.frente || 'org') !== frente; });
     document.querySelectorAll('.sg [data-frente-so]').forEach((e) => { e.hidden = e.dataset.frenteSo !== frente; });
-    document.querySelectorAll('.sg .frente [data-frente]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.frente === frente)));
+    document.querySelectorAll('.sg .frente [data-frente]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.frente === frente && (!b.dataset.tipo || b.dataset.tipo === dash.universo()))));
     document.querySelectorAll('.sg [data-filtros-ano]').forEach((f) => { f.hidden = !membros.some((p) => p.id === 'pg-ano' || p.id === 'pg-padroes' || p.id === 'pg-org-achados'); });
     const sel = membros.map((p) => `.sg #${p.id} [data-draw]`).concat([`.sg [data-frente-so="${frente}"][data-draw]`, `.sg [data-frente-so="${frente}"] [data-draw]`]).join(', ');
     new Set(Array.from(document.querySelectorAll(sel), (e) => e.dataset.draw)).forEach((n) => dash.draw(n));
@@ -726,8 +735,9 @@ dash.calc('perf', {
     const menos = (n) => new Date(new Date(hoje + 'T12:00:00Z').getTime() - n * 86400000).toISOString().slice(0, 10);
     const med = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); const k = s.length >> 1; return s.length % 2 ? s[k] : Math.round((s[k - 1] + s[k]) / 2); };
     const maduros = desempenho.filter((r) => r.views != null && r.idade_h >= 24);
-    const a7 = maduros.filter((r) => r.data >= menos(7) && r.data < hoje).map((r) => r.views);
-    const b7 = maduros.filter((r) => r.data >= menos(14) && r.data < menos(7)).map((r) => r.views);
+    const J = SG.SEMANA;
+    const a7 = maduros.filter((r) => r.data >= menos(J) && r.data < hoje).map((r) => r.views);
+    const b7 = maduros.filter((r) => r.data >= menos(2 * J) && r.data < menos(J)).map((r) => r.views);
     const m7 = med(a7), m7a = b7.length >= 3 ? med(b7) : null;
     const comLikes = desempenho.filter((r) => r.likes != null);
     const media = (a) => (a.length ? Math.round((a.reduce((s, x) => s + x, 0) / a.length) * 10) / 10 : null);
@@ -892,9 +902,9 @@ dash.calc('regularidade', {
     const rows = ds.data; el.replaceChildren();
     const W = el.clientWidth || 300, Hh = 120, m = { t: 16, r: 4, b: 18, l: 4 }, M = SG.META_REELS;
     const x = d3.scaleBand().domain(rows.map((d) => d.dia)).range([m.l, W - m.r]).padding(0.35);
-    const y = d3.scaleLinear().domain([0, Math.max(M, d3.max(rows, (d) => d.media) || 0)]).range([Hh - m.b, m.t]);
+    const y = d3.scaleLinear().domain([0, SG.teto(M, d3.max(rows, (d) => d.media) || 0)]).range([Hh - m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${Hh}`).attr('height', Hh).attr('role', 'img').attr('aria-label', 'Média de reels por dia da semana, com a meta de ' + M);
-    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(M)).attr('y2', y(M)).style('stroke', 'var(--sg-ref)').style('stroke-dasharray', '4 3');
+    if (M) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(M)).attr('y2', y(M)).style('stroke', 'var(--sg-ref)').style('stroke-dasharray', '4 3');
     svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(d.dia)).attr('width', x.bandwidth()).attr('rx', 2)
       .attr('y', (d) => y(d.media)).attr('height', (d) => y(0) - y(d.media)).style('fill', (d) => (d.media >= M ? 'var(--sg-ok)' : 'var(--sg-lilas)'));
     svg.append('g').selectAll('text').data(rows).join('text').attr('x', (d) => x(d.dia) + x.bandwidth() / 2).attr('y', (d) => y(d.media) - 4).attr('text-anchor', 'middle').attr('class', 'lbl-forte').text((d) => SG.num(d.media));
@@ -937,15 +947,15 @@ dash.calc('regularidade', {
     const rows = ds.data, M = SG.META_REELS;
     if (rows.length < 2) { el.textContent = 'Precisa de pelo menos 2 dias completos com reels medidos. Os pontos aparecem com as próximas leituras.'; return; }
     const W = el.clientWidth || 340, Hh = 230, m = { t: 16, r: 14, b: 34, l: 44 };
-    const x = d3.scaleLinear().domain([0, Math.max(M + 2, d3.max(rows, (d) => d.reels) + 1)]).range([m.l, W - m.r]);
+    const x = d3.scaleLinear().domain([0, SG.teto(M + 2, d3.max(rows, (d) => d.reels) + 1)]).range([m.l, W - m.r]);
     const y = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.mediana) * 1.15]).nice().range([Hh - m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${Hh}`).attr('height', Hh).attr('role', 'img').attr('aria-label', 'Cada ponto é um dia: reels publicados no dia e mediana de visualizações por reel');
     svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).style('stroke', 'var(--cds-chart-grid)');
     svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 6).attr('y', (d) => y(d) + 4).attr('text-anchor', 'end').text((d) => d3.format('~s')(d).replace('k', ' mil'));
     svg.append('g').selectAll('text').data(x.ticks(6)).join('text').attr('x', (d) => x(d)).attr('y', Hh - 18).attr('text-anchor', 'middle').text((d) => d);
     svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', Hh - 2).attr('text-anchor', 'middle').text('reels publicados no dia');
-    svg.append('line').attr('x1', x(M)).attr('x2', x(M)).attr('y1', m.t).attr('y2', Hh - m.b).style('stroke', 'var(--sg-ref)').style('stroke-dasharray', '4 3');
-    svg.append('text').attr('x', x(M) + 4).attr('y', m.t + 10).text('meta');
+    if (M) svg.append('line').attr('x1', x(M)).attr('x2', x(M)).attr('y1', m.t).attr('y2', Hh - m.b).style('stroke', 'var(--sg-ref)').style('stroke-dasharray', '4 3');
+    if (M) svg.append('text').attr('x', x(M) + 4).attr('y', m.t + 10).text('meta');
     const tip = SG.tip(el);
     svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (d) => x(d.reels)).attr('cy', (d) => y(d.mediana)).attr('r', 6)
       .style('fill', (d) => (d.reels >= M ? 'var(--sg-ok)' : 'var(--sg-c1)')).style('stroke', 'var(--color-panel)').style('stroke-width', 1.5)
@@ -958,7 +968,7 @@ dash.calc('regularidade', {
     const ds = dash.data('desempenho');
     const vazio = (msg) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 4; td.className = 'muted'; td.textContent = msg; tr.append(td); return tr; };
     if (ds.status !== 'ok') { tb.replaceChildren(vazio(ds.status === 'error' ? 'Não foi possível carregar.' : 'Carregando…')); return; }
-    const hoje = SG.hojeBR(), ini = SG.menosDias(hoje, 7);
+    const hoje = SG.hojeBR(), ini = SG.menosDias(hoje, SG.SEMANA);
     const rows = ds.data.filter((r) => r.views != null && r.idade_h >= 24 && r.data >= ini).sort((a, b) => (ordem > 0 ? b.views - a.views : a.views - b.views)).slice(0, 5);
     if (!rows.length) { tb.replaceChildren(vazio('Ainda sem reels com 24 horas ou mais medidos.')); return; }
     tb.replaceChildren(...rows.map((r) => {
@@ -983,6 +993,7 @@ dash.calc('regularidade', {
 })();
 // ---------- Orgânico: período escolhido ----------
 SG.PERIODOS_ORG = { hoje: 'Hoje', ontem: 'Ontem', '7d': 'Últimos 7 dias', '14d': 'Últimos 14 dias', '30d': 'Últimos 30 dias', '60d': 'Últimos 60 dias', '90d': 'Últimos 90 dias', ano: 'Este ano' };
+SG.perOrg = (p) => (SG.PERIODOS_ORG[p.o_per] ? p.o_per : SG.estatico() ? 'ano' : '7d');
 SG.faixaOrg = (p) => {
   p = p || {};
   const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
@@ -1011,7 +1022,7 @@ SG.faixaOrg = (p) => {
     rotulo = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][Number(mm) - 1] + ' de ' + ano;
     gran = 'dia';
   } else {
-    const per = SG.PERIODOS_ORG[p.o_per] ? p.o_per : '7d';
+    const per = SG.perOrg(p);
     if (per === 'hoje') { ini = fim = hoje; gran = 'hora'; }
     else if (per === 'ontem') { ini = fim = mais(hoje, -1); gran = 'hora'; }
     else if (per === 'ano') { ini = hoje.slice(0, 4) + '-01-01'; fim = hoje; gran = 'mes'; }
@@ -1067,8 +1078,8 @@ dash.calc('org_serie', {
     }
     if (f.gran === 'mes') {
       const g = {};
-      for (const d of dias) { const k = d.data.slice(0, 7); const o = g[k] || (g[k] = { dias: 0, reels: 0, hoje: false }); if (d.hoje) { o.hoje = true; continue; } o.dias++; o.reels += d.reels; }
-      return Object.entries(g).sort().map(([k, o]) => ({ chave: k, rotulo: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(k.slice(5)) - 1], reels: o.dias ? Math.round((o.reels / o.dias) * 10) / 10 : 0, total: o.reels, dias: o.dias, mediana: med(base.filter((r) => r.data.slice(0, 7) === k).map((r) => r.views)), gran: 'mes', hoje: false }));
+      for (const d of dias) { const k = d.data.slice(0, 7); const o = g[k] || (g[k] = { dias: 0, reels: 0, hoje: false }); if (d.hoje) { o.hoje = true; if (!SG.estatico()) continue; } o.dias++; o.reels += d.reels; }
+      return Object.entries(g).sort().map(([k, o]) => ({ chave: k, rotulo: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(k.slice(5)) - 1], reels: SG.estatico() ? o.reels : o.dias ? Math.round((o.reels / o.dias) * 10) / 10 : 0, total: o.reels, dias: o.dias, mediana: med(base.filter((r) => r.data.slice(0, 7) === k).map((r) => r.views)), gran: 'mes', hoje: false }));
     }
     return dias.map((d) => ({ chave: d.data, rotulo: d.data.slice(8) + '/' + d.data.slice(5, 7), reels: d.reels, mediana: d.mediana, gran: 'dia', hoje: d.hoje }));
   },
@@ -1110,8 +1121,8 @@ dash.calc('org_grupos', {
   // período: botões e o dia de hoje
   document.querySelectorAll('.sg [data-per]').forEach((b) => b.addEventListener('click', () => dash.setParams({ o_per: b.dataset.per, mes: null, de: null, ate: null })));
   SG.ajustaPeriodo = () => {
-    const p = params(), livre = !p.mes && !p.de && !p.ate, hoje = livre && (p.o_per || '7d') === 'hoje';
-    document.querySelectorAll('.sg [data-per]').forEach((b) => b.setAttribute('aria-pressed', String(livre && (p.o_per || '7d') === b.dataset.per)));
+    const p = params(), livre = !p.mes && !p.de && !p.ate, per = SG.perOrg(p), hoje = livre && per === 'hoje' && !SG.estatico();
+    document.querySelectorAll('.sg [data-per]').forEach((b) => b.setAttribute('aria-pressed', String(livre && per === b.dataset.per)));
     const pa = document.getElementById('pg-ano'), ph = document.getElementById('pg-hoje');
     if (!pa || !ph) return;
     const mostrar = !pa.hidden && hoje;
@@ -1148,15 +1159,15 @@ dash.calc('org_grupos', {
     if (!rows) { el.textContent = dash.data('org_serie').status === 'error' ? 'Não foi possível carregar.' : '—'; return; }
     el.replaceChildren();
     if (!rows.length) { el.textContent = 'Sem dias neste período.'; return; }
-    const gran = rows[0].gran, campo = SG.ritmoMetrica === 'views' ? 'mediana' : 'reels', M = SG.META_REELS, comMeta = campo === 'reels' && gran !== 'hora';
+    const gran = rows[0].gran, campo = SG.ritmoMetrica === 'views' ? 'mediana' : 'reels', M = SG.META_REELS, comMeta = M > 0 && campo === 'reels' && gran !== 'hora';
     const W = el.clientWidth || 340, Hh = 220, m = { t: 20, r: 8, b: 24, l: 38 };
     const x = d3.scaleBand().domain(rows.map((d) => d.chave)).range([m.l, W - m.r]).padding(rows.length > 40 ? 0.15 : 0.25);
     const vmax = d3.max(rows, (d) => d[campo] || 0) || 1;
     const y = d3.scaleLinear().domain([0, (comMeta ? Math.max(M, vmax) : vmax) * 1.12]).nice().range([Hh - m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${Hh}`).attr('height', Hh).attr('role', 'img')
-      .attr('aria-label', campo === 'reels' ? (gran === 'mes' ? 'Média de reels por dia em cada mês' : gran === 'hora' ? 'Reels por hora' : 'Reels por dia') : 'Mediana de visualizações por reel');
-    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).style('stroke', 'var(--cds-chart-grid)');
-    svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 6).attr('y', (d) => y(d) + 4).attr('text-anchor', 'end').text((d) => (campo === 'reels' ? d : curto(d)));
+      .attr('aria-label', campo === 'reels' ? (gran === 'mes' ? (M ? 'Média de reels por dia em cada mês' : 'Reels por mês') : gran === 'hora' ? 'Reels por hora' : 'Reels por dia') : 'Mediana de visualizações por reel');
+    svg.append('g').selectAll('line').data(y.ticks(4).filter((v) => M || Number.isInteger(v))).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(y.ticks(4).filter((v) => M || Number.isInteger(v))).join('text').attr('x', m.l - 6).attr('y', (d) => y(d) + 4).attr('text-anchor', 'end').text((d) => (campo === 'reels' ? d : curto(d)));
     const passo = Math.max(1, Math.ceil(rows.length / Math.max(1, Math.floor((W - m.l) / 38))));
     svg.append('g').selectAll('text').data(rows.filter((d, i) => i % passo === 0)).join('text').attr('x', (d) => x(d.chave) + x.bandwidth() / 2).attr('y', Hh - 6).attr('text-anchor', 'middle').text((d) => d.rotulo);
     const bars = svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(d.chave)).attr('width', x.bandwidth()).attr('rx', 2)
@@ -1168,7 +1179,7 @@ dash.calc('org_grupos', {
       svg.append('text').attr('x', W - m.r).attr('y', y(M) - 4).attr('text-anchor', 'end').text('meta ' + M);
     }
     const tip = SG.tip(el);
-    bars.on('pointermove', (ev, d) => SG.mostra(tip, el, ev, [['b', d.rotulo + (d.hoje ? ' (até agora)' : '')], ['span', ` · ${gran === 'mes' ? n1(d.reels) + ' reels por dia (' + n0(d.total) + ' no mês)' : n0(d.reels) + ' reel(s)'}${d.mediana ? ' · mediana ' + n0(d.mediana) + ' views' : ''}`]]))
+    bars.on('pointermove', (ev, d) => SG.mostra(tip, el, ev, [['b', d.rotulo + (d.hoje ? ' (até agora)' : '')], ['span', ` · ${gran === 'mes' ? (M ? n1(d.reels) + ' reels por dia (' + n0(d.total) + ' no mês)' : n0(d.total) + ' reels') : n0(d.reels) + ' reel(s)'}${d.mediana ? ' · mediana ' + n0(d.mediana) + ' views' : ''}`]]))
       .on('pointerleave', () => tip.style('display', 'none'));
   });
 
@@ -1205,12 +1216,10 @@ dash.calc('org_grupos', {
 // ---------- Feed: as 4 primeiras linhas da grade do perfil ----------
 dash.calc('feed_view', {
   title: 'Grade do feed',
-  description: 'As 12 primeiras publicações da grade do perfil, na ordem em que aparecem, com a capa guardada na última leitura e as visualizações mais recentes de cada reel (do histórico do ano e das coletas).',
-  inputs: ['feed_grade', 'historico_ano', 'metricas'],
-  fn: (grade, historico, metricas) => {
-    const views = {}, lido = {};
-    for (const h of historico) if (h.views !== '') { views[h.codigo] = Number(h.views); lido[h.codigo] = h.lido_em; }
-    for (const m of metricas) if (m.views !== '' && String(m.coleta_em) > String(lido[m.codigo] || '')) { views[m.codigo] = Number(m.views); lido[m.codigo] = m.coleta_em; }
+  description: 'As 12 primeiras publicações da grade do perfil, na ordem em que aparecem, com a capa guardada na última leitura e as visualizações mais recentes de cada uma.',
+  inputs: ['feed_grade', 'todas'],
+  fn: (grade, todas) => {
+    const views = Object.fromEntries(todas.map((p) => [p.codigo, p.visualizacoes]));
     return [...grade].sort((a, b) => Number(a.posicao) - Number(b.posicao)).slice(0, 12).map((g) => ({
       posicao: Number(g.posicao), codigo: g.codigo, tipo: g.tipo, autor: g.autor, link: g.link, capa: g.capa,
       perfil_nome: g.perfil_nome, perfil_foto: g.perfil_foto, lido_em: g.lido_em, real: g.real === true, views: views[g.codigo] == null ? null : views[g.codigo],
@@ -1348,6 +1357,9 @@ dash.calc('ano_kpis', {
       faltaram: comp.reduce((s, d) => s + Math.max(0, META - d.reels), 0),
       mediana_views: med(vistos.map((r) => r.views)),
       views_total: vistos.reduce((s, r) => s + r.views, 0),
+      melhor_mes_total: meses.length ? porMes[meses[0].m].reels : null,
+      pior_mes_total: meses.length > 1 ? porMes[meses[meses.length - 1].m].reels : null,
+      media_semana: comp.length ? um((reelsComp * 7) / comp.length) : null,
       melhor_mes: meses.length ? nomes[meses[0].m - 1] : '—',
       melhor_mes_media: meses.length ? um(meses[0].media) : null,
       pior_mes: meses.length > 1 ? nomes[meses[meses.length - 1].m - 1] : '—',
@@ -1500,6 +1512,9 @@ dash.calc('ano_semana', {
   txt('ano_kpis', 'a-total', (r) => curto(r.views_total));
   txt('ano_kpis', 'a-mm', (r) => r.melhor_mes);
   txt('ano_kpis', 'a-mm-media', (r) => n1(r.melhor_mes_media));
+  txt('ano_kpis', 'a-semana', (r) => n1(r.media_semana));
+  txt('ano_kpis', 'a-mm-total', (r) => n0(r.melhor_mes_total));
+  txt('ano_kpis', 'a-pm-total', (r) => n0(r.pior_mes_total));
   txt('ano_kpis', 'a-pm', (r) => r.pior_mes);
   txt('ano_kpis', 'a-pm-media', (r) => n1(r.pior_mes_media));
   txt('ano_kpis', 'a-dow', (r) => r.melhor_dia_semana);
@@ -1531,7 +1546,7 @@ dash.calc('ano_semana', {
     const W = el.clientWidth || 340, Hh = 220, m = { t: 20, r: 8, b: 24, l: 40 };
     const x = d3.scaleBand().domain(rows.map((d) => d.mes)).range([m.l, W - m.r]).padding(0.28);
     const vmax = d3.max(rows, (d) => d[campo]) || 1;
-    const y = d3.scaleLinear().domain([0, campo === 'media_dia' ? Math.max(M, vmax) * 1.12 : vmax * 1.15]).nice().range([Hh - m.b, m.t]);
+    const y = d3.scaleLinear().domain([0, campo === 'media_dia' ? SG.teto(M, vmax) * 1.12 : vmax * 1.15]).nice().range([Hh - m.b, m.t]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${Hh}`).attr('height', Hh).attr('role', 'img')
       .attr('aria-label', campo === 'media_dia' ? 'Média de reels por dia em cada mês, com a meta de ' + M : 'Mediana de visualizações por reel em cada mês');
     svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).style('stroke', 'var(--cds-chart-grid)');
@@ -1543,7 +1558,7 @@ dash.calc('ano_semana', {
       .style('opacity', (d) => (p.mes && p.mes !== d.mes ? 0.25 : 1));
     if (x.bandwidth() >= 16) svg.append('g').selectAll('text').data(rows).join('text').attr('x', (d) => x(d.mes) + x.bandwidth() / 2).attr('y', (d) => y(d[campo] || 0) - 4).attr('text-anchor', 'middle').attr('class', 'lbl-forte')
       .text((d) => (d[campo] == null ? '' : campo === 'media_dia' ? n1(d[campo]) : curto(d[campo])));
-    if (campo === 'media_dia') {
+    if (campo === 'media_dia' && M) {
       svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(M)).attr('y2', y(M)).style('stroke', 'var(--sg-ref)').style('stroke-dasharray', '5 4');
       svg.append('text').attr('x', W - m.r).attr('y', y(M) - 4).attr('text-anchor', 'end').text('meta ' + M);
     }
@@ -1573,7 +1588,7 @@ dash.calc('ano_semana', {
     svg.append('g').selectAll('text').data([1, 3, 5]).join('text').attr('x', padL - 4).attr('y', (w) => padT + w * c + c - 1).attr('text-anchor', 'end').text((w) => ['', 'seg', '', 'qua', '', 'sex', ''][w]);
     const meses = rows.filter((d, i) => i === 0 || d.data.slice(8) === '01');
     svg.append('g').selectAll('text').data(meses).join('text').attr('x', (d) => padL + semanaDe(d) * c).attr('y', 11).text((d) => SG.MESES[Number(d.data.slice(5, 7)) - 1]);
-    const max = Math.max(M, d3.max(rows, (d) => d.reels) || 1);
+    const max = SG.teto(M, d3.max(rows, (d) => d.reels) || 1);
     const tip = SG.tip(el);
     svg.append('g').selectAll('rect').data(rows).join('rect')
       .attr('x', (d) => padL + semanaDe(d) * c).attr('y', (d) => padT + d.dow * c).attr('width', c - 1).attr('height', c - 1).attr('rx', 1.5)
@@ -1604,7 +1619,7 @@ dash.calc('ano_semana', {
     svg.selectAll('rect').on('pointermove', (ev, d) => SG.mostra(tip, el, ev, [['b', rotulo(d)], ['span', ` · ${fmt(d[valor])}${d.reels != null ? ' · ' + n0(d.reels) + ' reels' : ''}${d.dias != null ? ' · ' + d.dias + ' dias' : ''}`]]))
       .on('pointerleave', () => tip.style('display', 'none'));
   };
-  dash.draw('c-ano-horas', (el) => barrasSimples(el, 'ano_horas', 'hora', (d) => d.hora + 'h', 'mediana', (v) => curto(v), (d) => d.reels >= 10));
+  dash.draw('c-ano-horas', (el) => barrasSimples(el, 'ano_horas', 'hora', (d) => d.hora + 'h', 'mediana', (v) => curto(v), (d) => d.reels >= (SG.estatico() ? 3 : 10)));
   dash.draw('c-ano-semana', (el) => {
     const v = SG.anoSemana || 'mediana_views';
     barrasSimples(el, 'ano_semana', 'dia', (d) => d.dia, v, (x) => (v === 'media_dia' ? n1(x) : curto(x)), () => true);
@@ -1680,7 +1695,7 @@ dash.calc('ano_semana', {
   }
 
   const nomePeriodo = (r) => r.ini === r.fim ? SG.fmtDia(r.ini) : `${SG.fmtDia(r.ini)} a ${SG.fmtDia(r.fim)}`;
-  const arq = (r, ext) => `instagram-saint-germain_${r.ini === r.fim ? r.ini : r.ini + '_a_' + r.fim}.${ext}`;
+  const arq = (r, ext) => `instagram-saint-germain_${SG.estatico() ? 'estaticos_' : ''}${r.ini === r.fim ? r.ini : r.ini + '_a_' + r.fim}.${ext}`;
   const num = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const linkSeguro = (u, curto) => SG.seguro(u) ? `<a href="${esc(u)}">${esc(curto != null ? curto : String(u).replace('https://www.', ''))}</a>` : esc(curto != null ? curto : u);
@@ -1688,23 +1703,24 @@ dash.calc('ano_semana', {
   function gerarCSV(r) {
     const cel = (s) => { const t = String(s ?? ''); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const linhas = [['dia', 'horario', 'tipo', 'status', 'link', 'excluida_em']];
-    for (const p of r.pubs) linhas.push([SG.fmtDia(p.data) + '/' + p.data.slice(0, 4), p.hora, p.tipo === 'reel' ? 'Reel' : 'Feed', p.status === 'ativa' ? 'no ar' : 'excluída', p.link, p.excluida_em || '']);
+    for (const p of r.pubs) linhas.push([SG.fmtDia(p.data) + '/' + p.data.slice(0, 4), p.hora, p.tipo === 'reel' ? (SG.estatico() ? 'Estático' : 'Reel') : 'Feed', p.status === 'ativa' ? 'no ar' : 'excluída', p.link, p.excluida_em || '']);
     return '﻿' + linhas.map((l) => l.map(cel).join(';')).join('\r\n') + '\r\n';
   }
 
   function gerarTXT(r) {
-    const L = [];
+    const L = [], est = SG.estatico();
     const barra = (n) => '▰'.repeat(Math.min(n, M)) + '▱'.repeat(Math.max(0, M - n));
     L.push('✦ SAINT GERMAIN · Instagram @saintgermain');
     L.push(`Relatório de publicações — ${NOMES[r.v]} (${nomePeriodo(r)})`);
     L.push('');
     L.push(`🎬 Reels: ${r.totReels} · média ${num(r.media)}/dia`);
-    L.push(`🎯 Meta de ${M} batida em ${r.diasMeta} de ${r.porDia.length} dia(s)`);
-    L.push(`🖼️ Posts no feed: ${r.totFeed}`);
+    if (!est) L.push(`🎯 Meta de ${M} batida em ${r.diasMeta} de ${r.porDia.length} dia(s)`);
+    if (!est) L.push(`🖼️ Posts no feed: ${r.totFeed}`);
     L.push(`🗑️ Excluídas ou arquivadas: ${r.totExc}`);
     L.push('');
     L.push('Dia a dia:');
     for (const d of r.porDia) {
+      if (est) { if (d.reels || d.excluidas) L.push(`${SG.semana(d.data)} ${SG.fmtDia(d.data)}  ${d.reels}` + (d.excluidas ? ` · ${d.excluidas} excl.` : '')); continue; }
       L.push(`${SG.semana(d.data)} ${SG.fmtDia(d.data)}  ${barra(d.reels)}  ${d.reels}/${M} ${d.reels >= M ? '✅' : '❌'}` + (d.feed ? ` · feed ${d.feed}` : '') + (d.excluidas ? ` · ${d.excluidas} excl.` : '') + (d.reels ? ` · ${d.primeiro}–${d.ultimo}` : ''));
     }
     const feed = r.pubs.filter((p) => p.tipo === 'feed');
@@ -1911,7 +1927,7 @@ dash.calc('ano_semana', {
 
   dash.draw('exp-resumo', (el) => {
     const r = montar(periodoSel());
-    el.textContent = r ? `${nomePeriodo(r)} · ${r.totReels} reels, ${r.totFeed} posts no feed, ${r.totExc} excluída(s)` : '—';
+    el.textContent = r ? `${nomePeriodo(r)} · ${r.totReels} reels, ${SG.estatico() ? '' : r.totFeed + ' posts no feed, '}${r.totExc} excluída(s)` : '—';
   });
 
   const mostrar = (qual) => document.querySelectorAll('#exportar [data-msg]').forEach((p) => { p.hidden = p.dataset.msg !== qual; });
@@ -1929,7 +1945,7 @@ dash.calc('ano_semana', {
     const r = montar(periodoSel());
     if (!r) { mostrar('vazio'); return; }
     const tipo = btn.dataset.exp;
-    const data = tipo === 'html' ? gerarHTML(r) : tipo === 'csv' ? gerarCSV(r) : gerarTXT(r);
+    const data = tipo === 'html' ? gerarHTML(r) : tipo === 'csv' ? gerarCSV(r) : SG.estatico() ? SG.troca(gerarTXT(r)) : gerarTXT(r);
     btn.disabled = true;
     try {
       await downloads.save({ filename: arq(r, tipo), data });

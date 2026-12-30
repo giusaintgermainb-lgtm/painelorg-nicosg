@@ -10,7 +10,7 @@ dash.calc('org_estrutura', {
     const limite = Date.now() - 24 * 3600 * 1000;
     const rows = base.filter((r) => r.views != null && est[r.codigo] && Date.parse(`${r.data}T${String(r.hora).slice(0, 5)}:00-03:00`) <= limite);
     const dims = {
-      Abertura: 'abertura', 'Texto na tela': 'texto_na_tela', Cenário: 'cenario', 'Tipo de vídeo': 'tipo',
+      Formato: 'formato', Abertura: 'abertura', 'Texto na tela': 'texto_na_tela', Cenário: 'cenario', 'Tipo de vídeo': 'tipo',
       Duração: 'duracao', Chamada: 'chamada', 'Preço na legenda': 'preco', 'Tamanho da legenda': 'tamanho_legenda',
     };
     const out = [];
@@ -75,7 +75,7 @@ dash.calc('org_extremos', {
   const vazio = () => { const d = dash.data('org_estrutura'); return d.status === 'error' ? 'Não foi possível carregar.' : '—'; };
 
   const DIMS = {
-    abertura: 'Abertura', texto: 'Texto na tela', cenario: 'Cenário', tipo: 'Tipo de vídeo',
+    formato: 'Formato', abertura: 'Abertura', texto: 'Texto na tela', cenario: 'Cenário', tipo: 'Tipo de vídeo',
     duracao: 'Duração', chamada: 'Chamada', preco: 'Preço na legenda', tamanho: 'Tamanho da legenda',
   };
 
@@ -112,6 +112,7 @@ dash.calc('org_extremos', {
     dash.draw('oach-t-' + k, (el) => {
       if (!lin('org_estrutura')) { el.textContent = vazio(); return; }
       const g = grupos(dim);
+      if (!g.length && SG.estatico() && ['abertura', 'texto', 'cenario', 'tipo', 'formato'].includes(k)) { el.textContent = k === 'formato' ? 'O painel ainda está lendo quais posts são foto e quais são carrossel.' : 'As capas dos posts ainda estão sendo lidas e classificadas. Aparece aqui sozinho.'; return; }
       if (g.length < 2) { el.textContent = 'Não há reels classificados suficientes neste período para comparar.'; return; }
       const a = g[0], z = g[g.length - 1], dif = Math.round((1 - z.mediana / a.mediana) * 100);
       el.textContent = `${a.grupo} lidera com mediana de ${n0(a.mediana)} views por reel. ${z.grupo} fica em ${n0(z.mediana)}, ${dif}% abaixo.`;

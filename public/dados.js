@@ -36,23 +36,31 @@ window.SGDados = (() => {
     return Object.values(g).filter((m) => m.dias).sort((a, b) => a.mes.localeCompare(b.mes));
   }
 
+  // As tabelas de um conjunto de posts: "lista" é tudo o que aparece no arquivo, "principais" são os analisados
+  const conjunto = (lista, principais) => ({
+    publicacoes: lista.map((p) => ({ codigo: p.codigo, tipo: p.tipo, link: v(p.link), data: p.data, hora: p.hora, publicado_em: p.completo, status: p.excluida_em ? 'excluida' : 'ativa', excluida_em: v(p.excluida_em) })),
+    historico_ano: principais.filter((p) => !p.excluida_em).map((p) => ({ codigo: p.codigo, data: p.data, hora: p.hora, link: v(p.link), views: v(p.visualizacoes), lido_em: p.atualizado_em })),
+    metricas: principais.map((p) => ({ coleta_em: p.atualizado_em, codigo: p.codigo, views: v(p.visualizacoes), likes: v(p.curtidas), comentarios: v(p.comentarios) })),
+    estrutura: principais.map((p) => ({
+      codigo: p.codigo, link: v(p.link), legenda: v(p.legenda), duracao_s: p.duracao_s, duracao: faixa(p.duracao_s), ...legenda(p.legenda || ''),
+      formato: { carrossel: 'Carrossel', foto: 'Foto única' }[p.formato] || '',
+      abertura: v(p.abertura), texto_na_tela: v(p.texto_na_tela), cenario: v(p.cenario), tipo: v(p.tipo_video),
+      sprite: p.capa ? capa(p.codigo) : '', sprite_i: 0, sprite_cols: 1, sprite_rows: 1,
+    })),
+  });
+
   return (d) => {
     const posts = d.publicacoes.map((p) => ({ ...p, ...local(p.publicado_em) }));
     const grade = posts.filter((p) => p.tipo !== 'story').sort((a, b) => b.completo.localeCompare(a.completo));
-    const reels = grade.filter((p) => p.tipo === 'reel');
+    // Na área dos estáticos as telas são as mesmas dos reels: as fotos e os carrosséis entram como o tipo principal.
+    const estaticos = grade.filter((p) => p.tipo === 'feed').map((p) => ({ ...p, tipo: 'reel' }));
     const ultima = d.leituras.at(-1);
     return {
       todas: posts,
       registros: d.registros,
-      publicacoes: grade.map((p) => ({ codigo: p.codigo, tipo: p.tipo, link: v(p.link), data: p.data, hora: p.hora, publicado_em: p.completo, status: p.excluida_em ? 'excluida' : 'ativa', excluida_em: v(p.excluida_em) })),
-      historico_ano: reels.filter((p) => !p.excluida_em).map((p) => ({ codigo: p.codigo, data: p.data, hora: p.hora, link: v(p.link), views: v(p.visualizacoes), lido_em: p.atualizado_em })),
-      metricas: reels.map((p) => ({ coleta_em: p.atualizado_em, codigo: p.codigo, views: v(p.visualizacoes), likes: v(p.curtidas), comentarios: v(p.comentarios) })),
+      ...conjunto(grade, grade.filter((p) => p.tipo === 'reel')),
+      ...Object.fromEntries(Object.entries(conjunto(estaticos, estaticos)).map(([k, l]) => [k + '@feed', l])),
       coletas: d.leituras.map((l) => { const t = local(l.em); return { coleta_em: t.completo, data: t.data, hora: t.hora, seguidores: v(l.seguidores), posts_no_perfil: v(l.posts_no_perfil), reels_hoje: v(l.reels_hoje), feed_hoje: v(l.feed_hoje), novas: v(l.novas), excluidas_hoje: v(l.excluidas_hoje) }; }),
-      estrutura: reels.map((p) => ({
-        codigo: p.codigo, link: v(p.link), legenda: v(p.legenda), duracao_s: p.duracao_s, duracao: faixa(p.duracao_s), ...legenda(p.legenda || ''),
-        abertura: v(p.abertura), texto_na_tela: v(p.texto_na_tela), cenario: v(p.cenario), tipo: v(p.tipo_video),
-        sprite: p.capa ? capa(p.codigo) : '', sprite_i: 0, sprite_cols: 1, sprite_rows: 1,
-      })),
       // Grade real do perfil (com fixados), se foi lida há menos de 3 dias; senão, as mais recentes
       feed_grade: d.feed?.length && Date.now() - Date.parse(d.feed[0].lido_em) < 3 * 864e5 ? d.feed.map((p, i) => ({
         posicao: i + 1, codigo: p.codigo, tipo: p.tipo, autor: p.autor, link: p.link, capa: capa(p.codigo), perfil_nome: 'saintgermain', perfil_foto: '/avatar.webp', lido_em: local(p.lido_em).completo, real: true,

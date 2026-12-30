@@ -53,7 +53,7 @@
   $('btn-coleta-agora').addEventListener('click', () => atualizar(true));
 
   // ---------- Publicações ----------
-  const TIPOS = { reel: 'Reel', feed: 'Feed', story: 'Story' }, MES = (m) => { const t = SG.MESES_LONGOS[Number(m.slice(5)) - 1]; return t[0].toUpperCase() + t.slice(1) + ' de ' + m.slice(0, 4); };
+  const TIPOS = { reel: 'Reel', feed: 'Estático', story: 'Story' }, MES = (m) => { const t = SG.MESES_LONGOS[Number(m.slice(5)) - 1]; return t[0].toUpperCase() + t.slice(1) + ' de ' + m.slice(0, 4); };
   let limite = 20, mes = null;
   const lista = () => {
     mes ??= linhas('todas').reduce((m, p) => (p.data > m ? p.data : m), '').slice(0, 7) || null;
@@ -81,6 +81,9 @@
     }));
   });
   $('pub-mes').addEventListener('change', (e) => { mes = e.target.value; limite = 20; pubs(); });
+  // Cada área abre a lista no seu tipo
+  SG.aoTrocarTipo = (u) => { $('pub-tipo').value = u; limite = 20; };
+  SG.aoTrocarTipo(dash.universo());
   for (const i of ['pub-tipo', 'pub-ordem']) $(i).addEventListener('change', () => { limite = 20; pubs(); });
   $('pub-mais').addEventListener('click', () => { limite += 40; dash.draw('t-todas'); });
 
@@ -100,7 +103,7 @@
     const li = (nome, sim, faz, chave) => el('li', {}, el('b', { textContent: nome }), ` ${sim ? 'ligado' : 'desligado'}. ${faz}${sim ? '' : ` Para ligar, cadastre ${chave} na Vercel.`}`);
     $('integracoes').replaceChildren(
       li('Hashtags e feed (Apify):', D.integracoes.apify, 'Lê 30 perfis do nicho e a grade do feed uma vez por dia. Usa só o crédito gratuito: se ele acabar, a leitura pausa até o mês seguinte, sem cobrança.', 'APIFY_TOKEN'),
-      li('Classificação das capas (Gemini):', D.integracoes.gemini, 'Classifica abertura, texto, cenário e tipo dos reels novos três vezes por dia.', 'GEMINI_API_KEY'));
+      li('Classificação das capas (Gemini):', D.integracoes.gemini, 'Classifica abertura, texto, cenário e tipo dos reels e dos estáticos três vezes por dia.', 'GEMINI_API_KEY'));
   });
   $('arquivos').addEventListener('change', async (ev) => {
     const fs = [...ev.target.files], ul = $('resultado'); ev.target.value = ''; ul.replaceChildren();

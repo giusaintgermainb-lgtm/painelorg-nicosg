@@ -184,7 +184,7 @@ test('banco, login, importação e Windsor', { skip: !url }, async (t) => {
     assert.deepEqual([l.feed[0].codigo, l.feed[0].fixado], ['Fixo12', true]);
     resposta.cenario = 'Barco e mar';
     r = await (await extras(req('GET', undefined, { authorization: 'Bearer segredo-de-teste-123456' }))).json();
-    assert.equal(r.mensagem, '1 reels classificados'); assert.equal(rodadas, 3, 'Apify só uma vez por dia');
+    assert.equal(r.mensagem, '1 capas classificadas'); assert.equal(rodadas, 3, 'Apify só uma vez por dia');
     l = await ler(); assert.equal(l.publicacoes.find((x) => x.abertura).cenario, 'Barco e mar');
     assert.ok(!JSON.stringify(l).includes('TOKEN-APIFY'));
   });

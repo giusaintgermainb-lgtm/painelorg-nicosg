@@ -49,3 +49,12 @@ test('duração sai do endereço do vídeo', () => {
   assert.equal(duracaoDoVideo('https://x.cdninstagram.com/a.mp4'), null);
   assert.equal(duracaoDoVideo(null), null);
 });
+test('estáticos: formato do post e conjunto separado dos reels', async () => {
+  const { lerAntigo } = await import('../lib/apify.js');
+  assert.equal(lerPublicacao({ media_shortcode: 'Abc_-12', timestamp: '2026-01-05T10:00:00+0000', media_product_type: 'FEED', media_type: 'IMAGE' }).formato, 'foto');
+  assert.equal(lerAntigo({ shortCode: 'Abc_-12', type: 'Sidecar', displayUrl: 'x' }).formato, 'carrossel');
+  assert.equal(lerAntigo({ error: 'not_found' }), null);
+  const d = janela.SGDados({ dias: [], leituras: [], tendencias: [], registros: [], publicacoes: [post({}), post({ codigo: 'f', tipo: 'feed', formato: 'carrossel', visualizacoes: 7 })] });
+  assert.deepEqual([d.historico_ano.length, d.historico_ano[0].codigo, d['historico_ano@feed'].length, d['historico_ano@feed'][0].codigo], [1, 'a', 1, 'f']);
+  assert.deepEqual([d.publicacoes.length, d['publicacoes@feed'].length, d['publicacoes@feed'][0].tipo, d['estrutura@feed'][0].formato], [2, 1, 'reel', 'Carrossel']);
+});

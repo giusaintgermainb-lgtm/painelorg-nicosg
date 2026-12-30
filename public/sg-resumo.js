@@ -224,7 +224,7 @@
     el.replaceChildren();
     if (!r || !r.melhor_codigo) { el.textContent = '—'; return; }
     const a = document.createElement('a');
-    a.href = 'https://www.instagram.com/saintgermain/reel/' + encodeURIComponent(r.melhor_codigo) + '/';
+    a.href = 'https://www.instagram.com/' + (SG.estatico() ? 'p/' : 'saintgermain/reel/') + encodeURIComponent(r.melhor_codigo) + '/';
     a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'ver o reel';
     el.append(a);
   });
@@ -349,7 +349,7 @@
         const [px, py] = d3.pointer(ev, el);
         tip.replaceChildren();
         const b = document.createElement('b'); b.textContent = r.nome;
-        tip.append(b, document.createTextNode(` · ${r.reels.toLocaleString('pt-BR')} reels · ${r.views.toLocaleString('pt-BR')} visualizações`));
+        tip.append(b, document.createTextNode(` · ${r.reels.toLocaleString('pt-BR')} ${dash.universoDe(el) === 'feed' ? 'estáticos' : 'reels'} · ${r.views.toLocaleString('pt-BR')} visualizações`));
         tip.hidden = false;
         const w = tip.offsetWidth || 160;
         tip.style.left = Math.max(0, Math.min(px + 10, (el.clientWidth || W) - w)) + 'px';

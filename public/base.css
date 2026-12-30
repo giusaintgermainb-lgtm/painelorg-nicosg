@@ -66,3 +66,6 @@ button, a, select, summary { -webkit-tap-highlight-color: transparent; }
   #app .atualizar { justify-items: start; text-align: left; }
 }
 @media (max-width: 560px) { #app .frente > button { padding-left: 6px; padding-right: 6px; letter-spacing: 0; } }
+/* Reels e Estáticos usam as mesmas páginas: data-so marca o que é só de um */
+.sg.estaticos [data-so="reel"], .sg:not(.estaticos) [data-so="feed"] { display: none !important; }
+#resumo-estaticos .kpis-pago .v { font-size: var(--cds-font-size-title); }
