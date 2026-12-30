@@ -185,9 +185,9 @@ $('metrica').addEventListener('change', (e) => { metrica = e.target.value; resum
 for (const i of ['tipo', 'ordem']) $(i).addEventListener('change', () => { limite = 20; publicacoes(); });
 $('mais').addEventListener('click', () => { limite += 50; publicacoes(); });
 $('atualizar').addEventListener('click', async (ev) => {
-  const b = ev.currentTarget; b.disabled = true; $('estado').textContent = 'Consultando o Windsor. Pode levar até um minuto…';
+  const b = ev.currentTarget; b.disabled = renovando = true; $('estado').textContent = 'Consultando o Windsor. Pode levar até 4 minutos; deixe esta página aberta…';
   let erro; try { await api('atualizar', { method: 'POST' }); } catch (e) { erro = e.message; }
-  await carregar().catch(() => {}); if (erro) $('estado').textContent = erro; b.disabled = false;
+  await carregar().catch(() => {}); if (erro) $('estado').textContent = erro; b.disabled = renovando = false;
 });
 $('arquivos').addEventListener('change', async (ev) => {
   const fs = [...ev.target.files], ul = $('resultado'); ev.target.value = ''; ul.replaceChildren();

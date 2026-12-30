@@ -3,7 +3,7 @@
   "framework": null,
   "outputDirectory": "public",
   "crons": [{ "path": "/api/atualizar", "schedule": "0 10 * * *" }],
-  "functions": { "api/*.js": { "maxDuration": 60 } },
+  "functions": { "api/atualizar.js": { "maxDuration": 300 } },
   "headers": [
     {
       "source": "/(.*)",

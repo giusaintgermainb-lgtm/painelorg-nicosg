@@ -10,7 +10,7 @@ test('banco, login, importação e Windsor', { skip: !url }, async (t) => {
   const api = async (n) => (await import(`../api/${n}.js`)).default.fetch;
   const [entrar, dados, atualizar, importar] = await Promise.all(['entrar', 'dados', 'atualizar', 'importar'].map(api));
   const req = (m, corpo, h = {}) => new Request('http://x/', { method: m, body: corpo, headers: h });
-  await sql('truncate conta_diario, publicacoes, registros, tentativas'); // recomeça vazio
+  await sql('truncate conta_diario, publicacoes, registros, tentativas, trava'); // recomeça vazio
   const hoje = hojeBR(), d = (n) => somaDias(hoje, -n);
 
   await t.test('sem login nada abre', async () => {
@@ -66,6 +66,29 @@ test('banco, login, importação e Windsor', { skip: !url }, async (t) => {
     assert.equal((await dia(hoje)).seguidores_total, 1000);
     assert.equal((await dia(d(40))).visualizacoes, 77, 'dia fora da janela continua guardado');
     assert.equal((await atualizar(req('POST', undefined, { cookie }))).status, 429, 'botão respeita o intervalo');
+  });
+
+  await t.test('publicações vão em partes: uma que falha não perde as outras', async () => {
+    await sql('delete from registros');
+    let pedidas = 0;
+    windsor((u) => {
+      const c = u.searchParams.get('fields'), ate = u.searchParams.get('date_to');
+      if (!c.includes('media_shortcode')) return { data: [] };
+      pedidas++;
+      return ate === d(3) ? { error: 'instável' } : { data: [{ account_id: '123456', media_shortcode: 'Parte_' + ate, timestamp: ate + 'T15:00:00+0000', media_product_type: 'REELS', media_views: 5 }] };
+    });
+    const r = await atualizar(req('POST', undefined, { cookie }));
+    assert.equal(r.status, 502);
+    assert.match((await r.json()).mensagem, /10 guardadas, faltou/);
+    assert.equal(pedidas, 11);
+    const cods = (await ler()).publicacoes.map((p) => p.codigo);
+    assert.ok(cods.includes('Parte_' + hoje) && cods.includes('Parte_' + d(30)) && !cods.includes('Parte_' + d(3)));
+  });
+
+  await t.test('duas atualizações não rodam juntas', async () => {
+    await sql("insert into trava values ('atualizar', now() + interval '1 minute')");
+    assert.equal((await atualizar(req('POST', undefined, { cookie }))).status, 409);
+    await sql('delete from trava');
   });
 
   await t.test('valor vazio não apaga o que já existe', async () => {
