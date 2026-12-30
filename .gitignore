@@ -1,0 +1,10 @@
+node_modules/
+.vercel/
+.env
+.env.*
+!.env.example
+# Dados da conta nunca entram no repositório
+*.csv
+*.xlsx
+historico*.json
+copia-painel*.json

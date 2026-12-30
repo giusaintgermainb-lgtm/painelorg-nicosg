@@ -1,0 +1,10 @@
+{
+  "name": "painelorg-nicosg",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Painel do Instagram com histórico permanente",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test testes/painel.test.js testes/banco.test.js", "local": "node testes/servidor-local.js" },
+  "dependencies": { "@vercel/functions": "^3.0.0", "pg": "^8.16.0" }
+}
