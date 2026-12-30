@@ -22,6 +22,7 @@ Site em HTML com histórico permanente. Uma rotina diária consulta o [Windsor.a
 
 ## No dia a dia
 
+- Abrir o painel também busca dados novos, se a última consulta tiver mais de 6 horas.
 - A rotina roda todo dia entre 7h e 8h (horário de Brasília) e relê os últimos 30 dias. Se falhar por alguns dias, a próxima recupera. O horário fica em `vercel.json`, em UTC.
 - O site avisa no topo quando os dados estão há 3 dias ou mais sem atualizar. O motivo aparece em **Dados > Últimas atualizações**.
 - **Visitas ao perfil** e **cliques no link** não vêm do Windsor. Exporte-os do Meta Business Suite de vez em quando e importe em **Dados**.

@@ -37,6 +37,19 @@ async function carregar() {
   desenhar();
 }
 
+// Além da rotina diária, abrir o painel renova os dados. O Windsor repete a mesma resposta por 6 horas, então antes disso não adianta.
+let renovando = false;
+async function renovar() {
+  const u = D.registros.find((r) => r.tipo !== 'importacao');
+  if (renovando || !D.dias.length || (u && Date.now() - Date.parse(u.em) < 6 * 36e5)) return;
+  renovando = true;
+  $('renovando').hidden = false;
+  try { await api('atualizar', { method: 'POST' }); } catch { /* o motivo fica em Dados > Últimas atualizações */ }
+  if (D) await carregar().catch(() => {});
+  $('renovando').hidden = true;
+  renovando = false;
+}
+
 const pagina = () => (['resumo', 'publicacoes', 'seguidores', 'dados'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'resumo');
 const noPeriodo = (d, p = periodo) => d.startsWith(p);
 const diasDe = (p) => D.dias.filter((l) => noPeriodo(l.data, p));
@@ -163,7 +176,7 @@ function verSenha(sim) {
 $('ver-senha').addEventListener('click', () => { verSenha($('senha').type === 'password'); $('senha').focus(); });
 $('form-login').addEventListener('submit', async (ev) => {
   ev.preventDefault(); verSenha(false); const b = ev.submitter; if (b) b.disabled = true; $('erro-login').textContent = '';
-  try { await api('entrar', { method: 'POST', body: JSON.stringify({ senha: $('senha').value }) }); $('senha').value = ''; await carregar(); } catch (e) { $('erro-login').textContent = e.message; }
+  try { await api('entrar', { method: 'POST', body: JSON.stringify({ senha: $('senha').value }) }); $('senha').value = ''; await carregar(); renovar(); } catch (e) { $('erro-login').textContent = e.message; }
   if (b) b.disabled = false;
 });
 $('periodo').addEventListener('change', (e) => { periodo = e.target.value; limite = 20; desenhar(); });
@@ -189,4 +202,5 @@ $('sair').addEventListener('click', async () => { await api('entrar', { method: 
 addEventListener('hashchange', () => { if (D) { desenhar(); scrollTo(0, 0); } });
 let larg = 0;
 new ResizeObserver(([x]) => { const w = Math.round(x.contentRect.width); if (D && w && w !== larg) { larg = w; desenhar(); } }).observe($('app'));
-carregar().catch((e) => { if ($('login').hidden) { mostrarLogin(); $('erro-login').textContent = e.message; } });
+document.addEventListener('visibilitychange', () => { if (D && !document.hidden) renovar(); }); // aba deixada aberta também se renova
+carregar().then(renovar).catch((e) => { if ($('login').hidden) { mostrarLogin(); $('erro-login').textContent = e.message; } });

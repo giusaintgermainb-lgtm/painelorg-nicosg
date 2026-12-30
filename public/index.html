@@ -37,6 +37,7 @@
       <div><h1 id="titulo"></h1><p class="fraco" id="cobertura"></p></div>
       <label class="periodo" id="caixa-periodo">Período <select id="periodo"></select></label>
     </div>
+    <p class="fraco" id="renovando" role="status" hidden>Buscando dados novos… o painel se atualiza sozinho em instantes.</p>
     <p class="faixa" id="alerta" role="status" hidden></p>
 
     <section data-pagina="resumo">
@@ -86,7 +87,7 @@
       <div class="painel">
         <div class="cab"><h2>Atualização</h2><button class="btn" id="atualizar">Atualizar agora</button></div>
         <p id="estado"></p>
-        <p class="fraco">O painel consulta o Windsor sozinho uma vez por dia, por volta das 7h, e relê os últimos 30 dias. Tudo fica guardado no banco: nada é apagado quando sai da janela do Windsor.</p>
+        <p class="fraco">O painel consulta o Windsor sozinho todo dia, por volta das 7h, e também quando alguém o abre depois de 6 horas da última consulta. Cada consulta relê os últimos 30 dias. Tudo fica guardado no banco: nada é apagado quando sai da janela do Windsor.</p>
       </div>
       <div class="painel">
         <div class="cab"><h2>Importar arquivos</h2><label class="btn" for="arquivos">Escolher arquivos</label></div>

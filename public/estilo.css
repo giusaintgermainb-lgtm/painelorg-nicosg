@@ -17,6 +17,7 @@ nav a[aria-current] { color: var(--texto); border-color: var(--texto); }
 section { display: grid; gap: 16px; }
 section > .btn, .painel > .btn { justify-self: start; }
 .topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 20px; }
+#renovando { margin-bottom: 14px; }
 .faixa { border: 1px solid var(--meta); border-radius: 4px; padding: 10px 14px; margin-bottom: 16px; }
 .painel { background: var(--cartao); border: 1px solid var(--linha); border-radius: 4px; padding: 20px; min-width: 0; display: grid; gap: 14px; }
 .cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
