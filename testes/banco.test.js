@@ -143,6 +143,9 @@ test('banco, login, importação e Windsor', { skip: !url }, async (t) => {
     assert.deepEqual([l.leituras.length, l.leituras[0].seguidores, l.leituras[0].posts_no_perfil], [2, 50, 9]);
     const capa = await api('capa'), q = (c, k) => capa(new Request('http://x/?c=' + c, { headers: k ? { cookie } : {} }));
     assert.deepEqual([(await q('Fica1')).status, (await q('Fica1', 1)).status, (await q('nada', 1)).status], [401, 200, 404]);
+    const lote = await api('capas');
+    assert.equal((await lote(new Request('http://x/?c=Fica1'))).status, 401);
+    assert.deepEqual(Object.keys(await (await lote(new Request("http://x/?c=Fica1,nada,x';drop", { headers: { cookie } }))).json()), ['Fica1']);
     const webp = Buffer.from(await (await q('Fica1', 1)).arrayBuffer()).toString('base64');
     const j = { formato: 'painel-instagram-1', dias: [], publicacoes: [], leituras: [{ em: '2026-12-17T10:00:00-03:00', seguidores: 7 }], tendencias: [{ codigo: 'x', secao: 'trend', sprite: 'tr-1' }], capas: { 'tr-1': webp, 'tr-2': Buffer.from('<script>').toString('base64') } };
     assert.equal((await importar(req('POST', JSON.stringify(j), { cookie }))).status, 200);

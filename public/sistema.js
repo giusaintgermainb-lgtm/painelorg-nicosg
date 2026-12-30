@@ -15,8 +15,11 @@
     return j;
   }
   function mostrarLogin() { $('app').hidden = true; $('login').hidden = false; $('senha').focus(); }
+  // Prepara o agrupador de capas antes de desenhar; sem ele, as capas vêm uma a uma
+  const agrupador = 'serviceWorker' in navigator ? navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.controller || Promise.race([new Promise((ok) => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true })), new Promise((ok) => setTimeout(ok, 2500))])).catch(() => {}) : null;
   async function carregar() {
     D = await api('dados');
+    await agrupador;
     $('login').hidden = true; $('app').hidden = false;
     dash.receber(SGDados(D));
     const l = D.dias.filter((d) => d.visualizacoes != null).at(-1), dias = l ? Math.round((Date.parse(SG.hojeBR()) - Date.parse(l.data)) / 864e5) : 0;
@@ -110,7 +113,7 @@
   const baixar = (nome, dados, tipo) => { const url = URL.createObjectURL(new Blob([dados], { type: tipo })); el('a', { href: url, download: nome }).click(); setTimeout(() => URL.revokeObjectURL(url), 5000); };
   SG.baixar = baixar;
   $('copia').addEventListener('click', () => { const { registros, integracoes, feed, ...resto } = D; baixar(`copia-painel-${SG.hojeBR()}.json`, JSON.stringify(resto), 'application/json'); });
-  $('sair').addEventListener('click', async () => { await api('entrar', { method: 'DELETE' }).catch(() => {}); location.href = '/'; });
+  $('sair').addEventListener('click', async () => { await api('entrar', { method: 'DELETE' }).catch(() => {}); if (window.caches) await caches.delete('capas-1').catch(() => {}); location.href = '/'; });
 
   // ---------- Entrar ----------
   const verSenha = (sim) => { $('senha').type = sim ? 'text' : 'password'; $('ver-senha').setAttribute('aria-pressed', sim); $('ver-senha').setAttribute('aria-label', sim ? 'Esconder senha' : 'Mostrar senha'); };
