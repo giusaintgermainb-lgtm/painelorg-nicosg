@@ -747,8 +747,9 @@
   <div class="pagina" id="pg-dados" role="tabpanel" data-pagina="" data-frente="dados" hidden="">
   <section class="painel"><div class="sec-head"><h2>Atualização</h2></div>
     <p id="estado">—</p>
-    <p class="muted">O painel lê o Windsor todo dia, por volta das 7h, e também quando alguém o abre com dados de mais de 6 horas. Cada leitura relê os últimos 30 dias, e nada é apagado do banco quando sai dessa janela.</p>
+    <p class="muted">O painel lê o Windsor três vezes por dia (perto das 7h, 14h e 20h) e também quando alguém o abre com dados de mais de 6 horas. Cada leitura relê os últimos 30 dias, e nada é apagado do banco quando sai dessa janela.</p>
   </section>
+  <section class="painel"><div class="sec-head"><h2>Integrações</h2></div><ul id="integracoes"></ul></section>
   <section class="painel"><div class="sec-head"><h2>Importar arquivos</h2><label class="btn" for="arquivos">Escolher arquivos</label></div>
     <input type="file" id="arquivos" multiple accept=".csv,.json" class="oculto">
     <p class="muted">Aceita os CSVs do Meta Business Suite, como foram baixados, e a cópia de segurança deste painel. Visitas ao perfil e cliques no link só entram por aqui.</p>
@@ -822,7 +823,7 @@
   </div>
 
   <button type="button" class="nota-btn" data-frente-so="resumo" hidden="" aria-expanded="false">Sobre os dados</button><p class="muted rodape" data-frente-so="resumo" hidden="" lang="pt-BR">Resumo do mês ou do ano escolhido, de janeiro de 2026 em diante, no fuso de Brasília. Tudo fica guardado no banco do painel.</p>
-  <button type="button" class="nota-btn" data-frente-so="org" aria-expanded="false">Sobre os dados</button><p class="muted rodape" data-frente-so="org">Meta: <span data-draw="meta">—</span> reels por dia, publicados das 08h às 20h, aparecendo ou não no feed. Posts no feed não têm meta. O painel lê o Instagram todo dia de manhã e sempre que alguém o abre com dados de mais de 6 horas.</p>
+  <button type="button" class="nota-btn" data-frente-so="org" aria-expanded="false">Sobre os dados</button><p class="muted rodape" data-frente-so="org">Meta: <span data-draw="meta">—</span> reels por dia, publicados das 08h às 20h, aparecendo ou não no feed. Posts no feed não têm meta. O painel lê o Instagram três vezes por dia e sempre que alguém o abre com dados de mais de 6 horas.</p>
 </div>
 
 <p class="sg-aviso" id="aviso" role="status" hidden></p>

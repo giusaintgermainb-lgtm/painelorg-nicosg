@@ -2,6 +2,7 @@
 window.SGDados = (() => {
   const fuso = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'medium' });
   const local = (iso) => { const [d, h] = fuso.format(new Date(iso)).split(' '); return { data: d, hora: h.slice(0, 5), completo: `${d}T${h}-03:00` }; };
+  const seguro = (iso) => (Number.isNaN(Date.parse(iso)) ? '' : local(iso).completo);
   const v = (x) => (x == null ? '' : x);
   const capa = (id) => '/api/capa?c=' + encodeURIComponent(id);
 
@@ -52,11 +53,14 @@ window.SGDados = (() => {
         abertura: v(p.abertura), texto_na_tela: v(p.texto_na_tela), cenario: v(p.cenario), tipo: v(p.tipo_video),
         sprite: p.capa ? capa(p.codigo) : '', sprite_i: 0, sprite_cols: 1, sprite_rows: 1,
       })),
-      feed_grade: grade.filter((p) => !p.excluida_em).slice(0, 12).map((p, i) => ({
+      // Grade real do perfil (com fixados), se foi lida há menos de 3 dias; senão, as mais recentes
+      feed_grade: d.feed?.length && Date.now() - Date.parse(d.feed[0].lido_em) < 3 * 864e5 ? d.feed.map((p, i) => ({
+        posicao: i + 1, codigo: p.codigo, tipo: p.tipo, autor: p.autor, link: p.link, capa: capa(p.codigo), perfil_nome: 'saintgermain', perfil_foto: '/avatar.webp', lido_em: local(p.lido_em).completo, real: true,
+      })) : grade.filter((p) => !p.excluida_em).slice(0, 12).map((p, i) => ({
         posicao: i + 1, codigo: p.codigo, tipo: p.tipo === 'reel' ? 'reel' : p.formato || 'foto', autor: 'saintgermain', link: v(p.link), capa: p.capa ? capa(p.codigo) : '',
         perfil_nome: 'saintgermain', perfil_foto: '/avatar.webp', lido_em: ultima ? local(ultima.em).completo : p.atualizado_em,
       })),
-      tendencias: d.tendencias.map((t) => ({ ...t, sprite: t.sprite ? capa(t.sprite) : '' })),
+      tendencias: d.tendencias.map((t) => ({ ...t, publicado_em: seguro(t.publicado_em), lido_em: seguro(t.lido_em), sprite: t.sprite ? capa(t.sprite) : '' })),
       geral_meses: meses(d.dias, posts),
       ig_insights: d.dias.filter((x) => x.novos_seguidores != null || x.visualizacoes != null).map((x) => ({
         date: x.data, follower_count_1d: x.novos_seguidores, follows_and_unfollows: x.novos_seguidores != null && x.deixaram_de_seguir != null ? x.novos_seguidores + x.deixaram_de_seguir : null,

@@ -16,6 +16,8 @@ Site em HTML com histórico permanente. Uma rotina diária consulta o [Windsor.a
    | `CRON_SECRET` | Um texto aleatório com 32 caracteres ou mais, que protege a rotina diária |
    | `WINDSOR_API_KEY` | A chave da API, na sua conta do Windsor.ai |
    | `WINDSOR_CONTA` | O id da conta do Instagram no Windsor (só números) |
+   | `APIFY_TOKEN` | Opcional. Liga Trend, Em alta SG e a grade real do feed |
+   | `GEMINI_API_KEY` | Opcional. Liga a classificação visual dos reels pela capa |
 
 4. **Publicar de novo:** *Deployments > ⋯ > Redeploy*, para as variáveis valerem.
 5. **Histórico:** entre no site, abra **Dados > Importar arquivos** e envie o arquivo do histórico. Depois clique em **Atualizar agora**.
@@ -23,7 +25,7 @@ Site em HTML com histórico permanente. Uma rotina diária consulta o [Windsor.a
 ## No dia a dia
 
 - Abrir o painel também busca dados novos, se a última consulta tiver mais de 6 horas.
-- A rotina roda todo dia entre 7h e 8h (horário de Brasília) e relê os últimos 30 dias. Se falhar por alguns dias, a próxima recupera. O horário fica em `vercel.json`, em UTC.
+- A rotina roda perto das 7h, 14h e 20h (horário de Brasília) e relê os últimos 30 dias. Se falhar por alguns dias, a próxima recupera. O horário fica em `vercel.json`, em UTC.
 - O site avisa no topo quando os dados estão há 3 dias ou mais sem atualizar. O motivo aparece em **Dados > Últimas atualizações**.
 - **Visitas ao perfil** e **cliques no link** não vêm do Windsor. Exporte-os do Meta Business Suite de vez em quando e importe em **Dados**.
 - Baixe uma **cópia de segurança** todo mês, na mesma página.
@@ -35,7 +37,7 @@ Site em HTML com histórico permanente. Uma rotina diária consulta o [Windsor.a
 - As **interações** do Windsor saem um pouco menores que as do Business Suite (cerca de 8% nos dias comparados), porque a Meta conta de formas diferentes em cada lugar.
 - Os números da conta incluem anúncios. Os de cada publicação são o total acumulado até a última leitura.
 - As capas são baixadas do Instagram, reduzidas e guardadas no banco. Duração, chamada, preço e hashtags são lidos automaticamente de cada reel.
-- **Trend**, **Em alta SG** e a classificação visual dos reels (abertura, texto na tela, cenário, tipo) não existem no Windsor: entram por arquivo, em **Dados > Importar arquivos**.
+- **Trend**, **Em alta SG** e a grade do feed vêm do Apify, uma vez por dia, com teto de gasto por rodada. A classificação visual vem do Gemini, que olha a capa. As duas são opcionais.
 - Uma publicação que estava numa leitura e some da leitura completa seguinte aparece como excluída ou arquivada.
 - Stories só são lidos enquanto estão no ar (24 horas), então a rotina diária pode perder algum. A exportação do Business Suite completa.
 

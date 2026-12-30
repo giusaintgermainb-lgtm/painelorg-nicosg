@@ -1213,7 +1213,7 @@ dash.calc('feed_view', {
     for (const m of metricas) if (m.views !== '' && String(m.coleta_em) > String(lido[m.codigo] || '')) { views[m.codigo] = Number(m.views); lido[m.codigo] = m.coleta_em; }
     return [...grade].sort((a, b) => Number(a.posicao) - Number(b.posicao)).slice(0, 12).map((g) => ({
       posicao: Number(g.posicao), codigo: g.codigo, tipo: g.tipo, autor: g.autor, link: g.link, capa: g.capa,
-      perfil_nome: g.perfil_nome, perfil_foto: g.perfil_foto, lido_em: g.lido_em, views: views[g.codigo] == null ? null : views[g.codigo],
+      perfil_nome: g.perfil_nome, perfil_foto: g.perfil_foto, lido_em: g.lido_em, real: g.real === true, views: views[g.codigo] == null ? null : views[g.codigo],
     }));
   },
 });
@@ -1255,7 +1255,7 @@ dash.calc('feed_view', {
     const r = linhas();
     if (!r || !r.length) { el.textContent = '—'; return; }
     const t = String(r[0].lido_em);
-    el.textContent = `As 12 publicações mais recentes, lidas em ${t.slice(8, 10)}/${t.slice(5, 7)} às ${t.slice(11, 16)}. O Instagram não informa quais posts estão fixados nem quais reels ficam fora da grade. Toque numa publicação para abrir.`;
+    el.textContent = r[0].real ? `Grade do perfil lida em ${t.slice(8, 10)}/${t.slice(5, 7)} às ${t.slice(11, 16)}, com os posts fixados. Toque numa publicação para abrir no Instagram.` : `As 12 publicações mais recentes, lidas em ${t.slice(8, 10)}/${t.slice(5, 7)} às ${t.slice(11, 16)}. O Instagram não informa quais posts estão fixados nem quais reels ficam fora da grade. Toque numa publicação para abrir.`;
   });
 })();
 // ---------- Visão do ano: dados e filtros ----------

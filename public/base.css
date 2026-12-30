@@ -55,6 +55,7 @@ button, a, select, summary { -webkit-tap-highlight-color: transparent; }
 .sg a.pub-item:hover .pub-texto { text-decoration: underline; }
 .sg .t-registros td:last-child { white-space: normal; text-align: left; min-width: 260px; }
 .sg #resultado { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.sg #integracoes { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; } .sg #integracoes b { font-weight: 400; color: var(--color-fg); } .sg #integracoes { color: var(--color-fg-muted); }
 .sg #resultado:empty { display: none; }
 .sg .bad { color: var(--color-bad); }
 .sg #pg-dados label.btn { cursor: pointer; }

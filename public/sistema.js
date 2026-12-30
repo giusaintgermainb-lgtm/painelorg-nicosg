@@ -37,13 +37,14 @@
     ocupado = true; pedida = Date.now(); dash.draw('agora-hora'); estado('rodando');
     let erro = '';
     try { await api('atualizar', { method: 'POST' }); } catch (e) { erro = e.message; }
+    if (D && (D.integracoes.apify || D.integracoes.gemini)) await api('extras', { method: 'POST' }).catch(() => {}); // o motivo fica em Dados
     if (D) await carregar().catch(() => {});
     if (erro) { $('agora-erro').textContent = erro; estado(pelaPessoa ? 'falhou' : 'ok'); } else estado('pronto');
     ocupado = false;
   }
   // O Windsor repete a mesma resposta por 6 horas: antes disso não adianta perguntar de novo.
   function renovar() {
-    const u = D.registros.find((r) => r.tipo !== 'importacao');
+    const u = D.registros.find((r) => !['importacao', 'extras'].includes(r.tipo));
     if (D.dias.length && (!u || Date.now() - Date.parse(u.em) > 6 * 36e5)) atualizar(false);
   }
   $('btn-coleta-agora').addEventListener('click', () => atualizar(true));
@@ -82,14 +83,21 @@
 
   // ---------- Dados ----------
   dash.draw('t-registros', (tb) => {
-    const nomes = { diaria: 'Automática', manual: 'Ao abrir ou pelo botão', importacao: 'Importação' };
+    const nomes = { diaria: 'Automática', manual: 'Ao abrir ou pelo botão', importacao: 'Importação', extras: 'Hashtags, feed e capas' };
     tb.replaceChildren(...linhas('registros').map((r) => el('tr', {}, ...[quando(r.em), nomes[r.tipo] || r.tipo, r.ok ? 'Certo' : 'Com falha', r.mensagem].map((t) => el('td', { textContent: t })))));
   });
   dash.onData(() => {
     if (!D) return;
-    const u = D.registros.find((r) => r.tipo !== 'importacao'), l = D.dias.filter((d) => d.visualizacoes != null);
+    const u = D.registros.find((r) => !['importacao', 'extras'].includes(r.tipo)), l = D.dias.filter((d) => d.visualizacoes != null);
     $('estado').textContent = (u ? `Última leitura do Windsor: ${quando(u.em)}. ${u.ok ? 'Tudo certo.' : 'Terminou com falha.'} ` : 'O Windsor ainda não foi consultado. ')
       + (l.length ? `${n0(l.length)} dias e ${n0(D.publicacoes.length)} publicações guardados desde ${SG.fmtDia(l[0].data)}/${l[0].data.slice(0, 4)}.` : 'Importe o arquivo do histórico para começar.');
+  });
+  dash.onData(() => {
+    if (!D) return;
+    const li = (nome, sim, faz, chave) => el('li', {}, el('b', { textContent: nome }), ` ${sim ? 'ligado' : 'desligado'}. ${faz}${sim ? '' : ` Para ligar, cadastre ${chave} na Vercel.`}`);
+    $('integracoes').replaceChildren(
+      li('Hashtags e feed (Apify):', D.integracoes.apify, 'Lê Trend, Em alta SG e a grade do perfil uma vez por dia.', 'APIFY_TOKEN'),
+      li('Classificação das capas (Gemini):', D.integracoes.gemini, 'Classifica abertura, texto, cenário e tipo dos reels novos três vezes por dia.', 'GEMINI_API_KEY'));
   });
   $('arquivos').addEventListener('change', async (ev) => {
     const fs = [...ev.target.files], ul = $('resultado'); ev.target.value = ''; ul.replaceChildren();
@@ -101,7 +109,7 @@
   });
   const baixar = (nome, dados, tipo) => { const url = URL.createObjectURL(new Blob([dados], { type: tipo })); el('a', { href: url, download: nome }).click(); setTimeout(() => URL.revokeObjectURL(url), 5000); };
   SG.baixar = baixar;
-  $('copia').addEventListener('click', () => { const { registros, ...resto } = D; baixar(`copia-painel-${SG.hojeBR()}.json`, JSON.stringify(resto), 'application/json'); });
+  $('copia').addEventListener('click', () => { const { registros, integracoes, feed, ...resto } = D; baixar(`copia-painel-${SG.hojeBR()}.json`, JSON.stringify(resto), 'application/json'); });
   $('sair').addEventListener('click', async () => { await api('entrar', { method: 'DELETE' }).catch(() => {}); location.href = '/'; });
 
   // ---------- Entrar ----------
